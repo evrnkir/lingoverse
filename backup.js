@@ -1,0 +1,88 @@
+'use strict';
+// Import only explicit data fields. Never accept markup, URLs or computed balances.
+let importCandidate=null;
+function backupState(data){
+ const bad=()=>{throw new Error('invalid data')};
+ const int=(n,limit=1e7,min=0)=>Number.isInteger(n)&&n>=min&&n<=limit?n:bad();
+ const bool=b=>typeof b==='boolean'?b:bad();
+ const list=(a,size,fn)=>Array.isArray(a)&&a.length<=size?a.map(fn):bad();
+ const unique=a=>new Set(a).size===a.length?a:bad();
+ const word=k=>typeof k==='string'&&Object.hasOwn(phrases,k)?k:bad();
+ const flag=(v,set)=>set.includes(v)?v:bad();
+ const dst=initial();
+ dst.active=int(data.active,6);
+ dst.goal=flag(data.goal,[3,5,10,15]);dst.speed=flag(data.speed,[1,.75]);
+ for(const k of ['effects','motion','auto','onAir'])dst[k]=bool(data[k]);
+ if(typeof data.nick!=='string'||data.nick.length>24)bad();
+ dst.nick=data.nick;
+ dst.units=list(data.units,7,(v,j)=>{
+  const unit={};
+  for(const k of ['pos','max','lastScore','firstTry'])unit[k]=int(v[k],5);
+  for(const k of ['errors','completions'])unit[k]=int(v[k]);
+  for(const k of ['usedText','lastUsedText','solved'])unit[k]=bool(v[k]);
+  unit.order=flag(v.order,routes[j].steps[3].options);
+  if(unit.pos+Number(unit.solved)>unit.max||Boolean(unit.completions)!==(unit.max===5))bad();
+  return unit;
+ });
+ if(dst.units.length!==7)bad();
+ dst.found=unique(list(data.found,7,n=>int(n,6)));
+ if(dst.found.some(j=>!dst.units[j].completions)||(dst.onAir&&dst.found.length<7))bad();
+ dst.words=unique(list(data.words,200,word));
+ dst.difficult=unique(list(data.difficult,200,word));
+ dst.days=unique(list(data.days,50000,n=>int(n,100000)));
+ for(const [d,n] of Object.entries(data.daily)){
+  if(!/^\d{1,6}$/.test(d))bad();
+  dst.daily[d]=int(n);
+ }
+ for(const [k,r] of Object.entries(data.review))dst.review[word(k)]={level:int(r.level,3),due:int(r.due,100010)};
+ if(data.mix){
+  dst.mix=list(data.mix,5,(k,i)=>flag(k,mixPool[i]));
+  if(dst.mix.length!==5)bad();
+ }
+ const u=data.city,a=dst.city;
+ a.owned=unique(list(u.owned,6,v=>int(v,5)));
+ if(!a.owned.includes(0))bad();
+ a.slots=list(u.slots,6,id=>id===null?null:flag(id,a.owned));
+ unique(a.slots.filter(v=>v!==null));
+ a.tasks=unique(list(u.tasks,250000,n=>int(n,500004)));
+ a.ends=list(u.ends,3,row=>unique(list(row,6,v=>int(v,5))));
+ a.rain=bool(u.rain);a.read=int(u.read,2);a.photo=int(u.photo,2);
+ a.scenes=list(u.scenes,3,(v,i)=>{
+  if(v===null)return null;
+  const x={path:int(v.path,2,-1),end:int(v.end,5,-1),checked:bool(v.checked),miss:bool(v.miss)};
+  if((x.checked&&x.path<0)||(x.end!==-1&&(!x.checked||!a.ends[i].includes(x.end)||Math.floor(x.end/2)!==x.path)))bad();
+  return x;
+ });
+ if(a.slots.length!==6||a.ends.length!==3||a.scenes.length!==3)bad();
+ if(ledgerFor(dst).reduce((sum,n)=>sum+n,0)<0)bad();
+ return dst;
+}
+function downloadBackup(){
+ const pack={app:'Lingoverse',version:4,state:s};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;link.download='Lingoverse-ilerlemem.json';document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='loadProgress'||!e.target.files?.length)return;
+ const field=e.target,file=field.files[0];importCandidate=null;
+ try{
+  if(file.size>2000000)throw Error();
+  const data=JSON.parse(await file.text());
+  if(!$('modal').open||$('loadProgress')!==field)return;
+  if(data.app!=='Lingoverse'||data.version!==4)throw Error();
+  importCandidate=backupState(data.state);
+  const n=importCandidate;
+  openModal('İlerleme yüklensin mi?',`<p>${escapeHtml(n.nick||'Gezgin')} · ${n.units.reduce((t,v)=>t+v.max*10,0)} XP · ${n.city.ends.flat().length} anı</p><p>Bu tarayıcıdaki mevcut ilerlemenin ve oda düzeninin yerini dosyadaki kayıt alacak.</p><button class="primary wide" data-action="importNow">Yedeği kullan</button><button class="secondary wide" data-action="close">Vazgeç</button>`);
+ }catch{
+  field.value='';
+  if($('importError'))$('importError').textContent='Bu dosya okunamadı. Ayarlardan indirdiğin v0.4 ilerleme dosyasını seç.';
+ }
+});
+function finishBackup(){
+ if(!importCandidate)return;
+ s=importCandidate;importCandidate=null;
+ pinned=s.active;freq=883;previewTime=-1;wordSearch='';filter='all';favOnly=false;expanded=false;moving=null;roomTab='owned';
+ setStep();jumpTo('city');toast('İlerlemen yüklendi.');
+}
