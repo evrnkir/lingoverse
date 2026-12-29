@@ -1,0 +1,49 @@
+/* v0.5 · İlk kullanım, günlük plan ve günün notu */
+
+.planCard{padding:20px;margin:0 0 18px;display:grid;gap:16px}
+.planHead{align-items:flex-start;gap:12px}
+.planHead h2{font-size:1.6rem;margin-top:4px}
+.planHead .link{flex:none;white-space:nowrap}
+.planSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.planStep{flex-direction:column;align-items:flex-start;gap:12px;padding:14px;min-height:0;border:1px solid var(--line);border-radius:14px;background:var(--soft);text-align:left;color:var(--ink)}
+.planStep:hover{border-color:#ff875677}
+.planStep.done{background:#71d9bb14;border-color:#71d9bb66}
+.planIcon{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:#233343;color:var(--orange)}
+.planStep.done .planIcon{background:var(--mint);color:#0b1a18}
+.planCopy{display:grid;gap:3px;min-width:0}
+.planCopy small{color:var(--orange);font-weight:700;font-size:.72rem;letter-spacing:.12em}
+.planCopy b{font-size:1rem;line-height:1.3}
+.planCopy>span{color:var(--dim);font-size:.85rem;line-height:1.35}
+.planStep.done .planCopy>span{color:var(--mint)}
+.planFoot{color:var(--dim);font-size:.92rem;gap:12px}
+.planFoot>span{min-width:0}
+.planFoot b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.cityNote{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;margin:0 0 22px}
+.noteIcon{width:44px;height:44px;flex:none;border-radius:12px;background:#233343;display:grid;place-items:center;color:var(--mint)}
+.noteBody{display:grid;gap:8px;min-width:0}
+.noteFact{color:var(--ink);font-size:1.02rem;line-height:1.5}
+.noteWord{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.noteWord span{font-weight:700;color:var(--ink)}
+.noteWord small{color:var(--dim)}
+
+.introModal{max-width:min(92vw,520px)}
+.introModal .introLead{color:var(--dim);margin:0 0 18px}
+.introSteps{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:12px}
+.introSteps li{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.introSteps li>span{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:#101a23;font-weight:700}
+.introSteps b{display:block;margin-bottom:3px;font-size:1.02rem}
+.introSteps p{margin:0;font-size:.94rem;line-height:1.45}
+.introModal .primary.wide,.introModal .secondary.wide{margin-top:10px}
+
+@media (max-width:640px){
+ .planCard{padding:16px;gap:14px}
+ .planSteps{grid-template-columns:1fr}
+ .planStep{flex-direction:row;align-items:center;gap:14px}
+ .planStep .planCopy{flex:1}
+ .planStep{padding:12px}
+ .planIcon{width:34px;height:34px}
+ .planHead h2{font-size:1.45rem}
+ .cityNote{padding:16px;gap:13px}
+ .noteIcon{width:38px;height:38px}
+}

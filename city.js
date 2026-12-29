@@ -21,18 +21,18 @@ const endingCount=()=>cityData().ends.reduce((a,b)=>a+b.length,0);
 function ledger(){return ledgerFor(s)}
 function ledgerFor(state){
  const u=state.city;
- return [20,state.units.reduce((t,v)=>t+v.max*2,0),state.found.length*5,u.ends.flat().length*10,u.tasks.length*10,-u.owned.reduce((sum,id)=>sum+inventory[id][2],0)];
+ return [20,state.units.reduce((t,v)=>t+v.max*2,0),state.found.length*5,u.ends.flat().length*10,u.tasks.length*10,-u.owned.reduce((sum,id)=>sum+inventory[id][2],0),(state.planDays||[]).length*10];
 }
 const coins=()=>ledger().reduce((a,b)=>a+b,0);
 function wallet(){
  openModal('Lingocoin',`<div class="coinHero">${money(coins())} <small>kullanılabilir</small></div><p>Bu jetonları odandaki eşyalar için kullanabilirsin. Gerçek para gerekmez.</p>
- ${ledger().map((n,i)=>`<div class="setting coinRow"><span>${['Hoş geldin hediyesi','Yeni ders adımı · 2','Çözülen kaset · 5','Yeni hikâye sonu · 10','Günlük görev · 10','Mağazada harcadıkların'][i]}</span><b>${n>0?'+':''}${n||0}</b></div>`).join('')}
- <p class="noteText">Her yeni adım ve hikâye sonu bir kez kazandırır. Her gün beş farklı vakit görevi var.</p>
+ ${ledger().map((n,i)=>`<div class="setting coinRow"><span>${['Hoş geldin hediyesi','Yeni ders adımı · 2','Çözülen kaset · 5','Yeni hikâye sonu · 10','Günlük görev · 10','Mağazada harcadıkların','Günün planı · 10'][i]}</span><b>${n>0?'+':''}${n||0}</b></div>`).join('')}
+ <p class="noteText">Her yeni adım ve hikâye sonu bir kez kazandırır. Her gün beş farklı vakit görevi var. Günün üç adımını tamamlarsan 10 Lingocoin daha kazanırsın.</p>
  <button class="primary wide" data-action="shop">${icon('bag')} Mağazayı aç</button>`);
 }
 function cityNav(){
  const section=({encounter:'city',mission:'city',tape:'home',radio:'home',lesson:'home',object:'room'})[view]||view;
- $('nav').innerHTML=[['city','city','Şehir'],['home','tape','Hikâye'],['room','room','Odam'],['practicePage','bars','Pratik'],['words','book','Defterim']].map(([a,ic,name])=>`<button data-action="${a}" ${a===section?'aria-current="page"':''}>${icon(ic,19)}${name}</button>`).join('');
+ $('nav').innerHTML=[['city','city','Şehir'],['home','tape','Dersler'],['room','room','Odam'],['practicePage','bars','Pratik'],['words','book','Defterim']].map(([a,ic,name])=>`<button data-action="${a}" ${a===section?'aria-current="page"':''}>${icon(ic,19)}${name}</button>`).join('');
  $('profile').innerHTML=`<button class="cash" title="Lingocoin hesabı" data-action="wallet" aria-label="${coins()} Lingocoin">${money(coins())}</button><button class="streak" data-action="stats" title="İlerlemem" aria-label="İlerlemem, ${streak()} günlük seri">${icon('fire',21)} ${streak()}<span>gün</span></button><button class="circle" aria-label="Ayarlar" data-action="settings">${icon('settings',22)}</button><button class="avatar" aria-label="Profilim" data-action="profile">${s.nick?escapeHtml([...s.nick][0].toLocaleUpperCase('tr')):icon('user',22)}</button>`;
 }
 function jumpTo(a){
@@ -80,10 +80,10 @@ function city(){
  <div class="wrap cityInner"><div class="cityIntro">
  <button class="clockFace" data-action="times" title="Vakit seç">${icon(id===3?'moon':'sun',20)} <span>${tag.toLocaleUpperCase('tr')}</span><i></i><span id="clockText">${timeLabel()}</span> ${previewTime<0?'':'· ÖNİZLEME'} ${icon('down',16)}</button>
  <h1>Yaşayan <em>İstanbul</em></h1>
- <p>Üç yabancı, üç hikâye. İstanbul sokaklarında İngilizce konuş, seçimlerinle hikâyenin sonunu değiştir.</p>
- <div class="heroActions"><button class="primary" data-action="task" data-key="${i}" title="${title}">${icon(done?'check':'play',17)} ${done?'Görevi tekrarla':(i===4?'Gece':tag)+' görevi'}</button><button class="secondary trailer" data-action="home">${icon('tape',21)} Kayıp Frekans</button></div></div>
+ <p>Her gün birkaç dakika İngilizce. İstanbul sokaklarında üç yabancıyla konuş, seçimlerinle hikâyenin sonunu değiştir.</p>
+ <div class="heroActions">${isNewPlayer()?`<button class="primary" data-action="startFirst">${icon('play',17)} Başla · İlk ders</button>`:`<button class="primary" data-action="task" data-key="${i}" title="${title}">${icon(done?'check':'play',17)} ${done?'Görevi tekrarla':(i===4?'Gece':tag)+' görevi'}</button>`}<button class="secondary trailer" data-action="home">${icon('tape',21)} Dersler</button></div></div>
  <div class="cityWeather"><button class="ambience" data-action="rain" aria-pressed="${u.rain}">${icon('rain',19)} Yağmur</button><button class="ambience" data-action="ambient" aria-pressed="${amb}">${icon('mute',18)}${icon('sound',18)} Vapur sesi</button></div></div></section>
- <div class="wrap homeContent urban"><div class="between sectionTitle"><h2>Sokak hikâyeleri</h2><button class="link" data-action="memories">${icon('album',19)} Anılarım <span>${endingCount()}/18</span></button></div>
+ <div class="wrap homeContent urban">${planCard()}${cityNote()}<div class="between sectionTitle"><h2>Sokak hikâyeleri</h2><button class="link" data-action="memories">${icon('album',19)} Anılarım <span>${endingCount()}/18</span></button></div>
  <div class="castGrid">${cast.map(personTile).join('')}</div>
  <div class="places"><button class="spot" data-action="room"><img src="city/loft.webp" alt=""><span><small>${icon('room',17)} Odam</small><b>Boğaz manzarası</b><span>${u.owned.length} / 6 eşya</span></span></button>
  <button class="spot" data-action="times"><img src="city/city${id}.webp" alt=""><span><small>${icon('clock',16)} Günlük görevler</small><b>${title}</b><span>${times.filter((v,j)=>timeDone(j)).length} / 5 görev</span></span></button></div>
@@ -172,6 +172,7 @@ function conclude(i){
  x.end=x.path*2+i;
  newEnd=!rec.includes(x.end);
  if(newEnd)rec.push(x.end);
+ markPlan('story');
  badPick=-1;render(false,'spoken');
  if(newEnd)react('finish');else stopAudio();
  if(s.auto)say(currentLine());
@@ -222,6 +223,7 @@ function pickTask(k){
   if(!q.wrong)q.first++;
   if(q.n===2&&!timeDone(q.i,q.d)){q.bonus=true;cityData().tasks.push(q.d*5+q.i)}
  }else q.wrong=k;
+ if(q.won&&q.n===2)markPlan('task');
  review(step.key,q.won&&!q.wrong);trackDay(q.won);render();
  react(q.won?(q.n===2?'finish':'hit'):'miss');
  document.querySelector('.feedback')?.scrollIntoView({block:'nearest'});

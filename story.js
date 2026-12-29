@@ -41,7 +41,7 @@ function episode(i){
 function home(){
  const n=nextStop(),label=ready()?(s.onAir?'Yayını aç':'Frekansı bul'):s.units[n]?.completions?'Kaseti çöz':xp()?'Hikâyeye devam et':'Hikâyeye başla';
  return `<section class="hero"><img class="heroImage" src="assets/frekans.webp" alt="" fetchpriority="high">
- <div class="wrap heroInner"><div class="intro"><div class="eyebrow">${icon('signal',22)} SEZON 01 <i></i> İSTANBUL</div>
+ <div class="wrap heroInner"><div class="intro"><div class="eyebrow">${icon('signal',22)} İNGİLİZCE DERSİ <i></i> SEZON 01</div>
  <h1>Kayıp <em>Frekans</em></h1>
  <p>Eski bir radyo, yedi gizemli kaset. İstanbul sokaklarında İngilizce konuşmaları çöz ve kayıp yayının izini sür.</p>
  <div class="meta"><span>${icon('level',18)} A1 · Başlangıç</span><i></i><span>${icon('tape',18)} 7 bölüm</span><i></i><span>${icon('clock',17)} 21 dk</span></div>

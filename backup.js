@@ -30,6 +30,7 @@ function backupState(data){
  dst.words=unique(list(data.words,200,word));
  dst.difficult=unique(list(data.difficult,200,word));
  dst.days=unique(list(data.days,50000,n=>int(n,100000)));
+dst.planDays=unique(list(data.planDays??[],4000,n=>int(n,100000)));
  for(const [d,n] of Object.entries(data.daily)){
   if(!/^\d{1,6}$/.test(d))bad();
   dst.daily[d]=int(n);
@@ -77,7 +78,7 @@ document.addEventListener('change',async e=>{
   openModal('İlerleme yüklensin mi?',`<p>${escapeHtml(n.nick||'Gezgin')} · ${n.units.reduce((t,v)=>t+v.max*10,0)} XP · ${n.city.ends.flat().length} anı</p><p>Bu tarayıcıdaki mevcut ilerlemenin ve oda düzeninin yerini dosyadaki kayıt alacak.</p><button class="primary wide" data-action="importNow">Yedeği kullan</button><button class="secondary wide" data-action="close">Vazgeç</button>`);
  }catch{
   field.value='';
-  if($('importError'))$('importError').textContent='Bu dosya okunamadı. Ayarlardan indirdiğin v0.4 ilerleme dosyasını seç.';
+  if($('importError'))$('importError').textContent='Bu dosya okunamadı. Ayarlardan indirdiğin Lingoverse ilerleme dosyasını seç.';
  }
 });
 function finishBackup(){
