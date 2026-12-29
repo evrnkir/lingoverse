@@ -21,18 +21,18 @@ const endingCount=()=>cityData().ends.reduce((a,b)=>a+b.length,0);
 function ledger(){return ledgerFor(s)}
 function ledgerFor(state){
  const u=state.city;
- return [20,state.units.reduce((t,v)=>t+v.max*2,0),state.found.length*5,u.ends.flat().length*10,u.tasks.length*10,-u.owned.reduce((sum,id)=>sum+inventory[id][2],0),(state.planDays||[]).length*10];
+ return [20,state.units.reduce((t,v)=>t+v.max*2,0),state.found.length*5,u.ends.flat().length*10,u.tasks.length*10,-u.owned.reduce((sum,id)=>sum+inventory[id][2],0),(state.planDays||[]).length*10,(state.stamps||[]).length*5];
 }
 const coins=()=>ledger().reduce((a,b)=>a+b,0);
 function wallet(){
  openModal('Lingocoin',`<div class="coinHero">${money(coins())} <small>kullanılabilir</small></div><p>Bu jetonları odandaki eşyalar için kullanabilirsin. Gerçek para gerekmez.</p>
- ${ledger().map((n,i)=>`<div class="setting coinRow"><span>${['Hoş geldin hediyesi','Yeni ders adımı · 2','Çözülen kaset · 5','Yeni hikâye sonu · 10','Günlük görev · 10','Mağazada harcadıkların','Günün planı · 10'][i]}</span><b>${n>0?'+':''}${n||0}</b></div>`).join('')}
+ ${ledger().map((n,i)=>`<div class="setting coinRow"><span>${['Hoş geldin hediyesi','Yeni ders adımı · 2','Çözülen kaset · 5','Yeni hikâye sonu · 10','Günlük görev · 10','Mağazada harcadıkların','Günün planı · 10','Keşif damgası · 5'][i]}</span><b>${n>0?'+':''}${n||0}</b></div>`).join('')}
  <p class="noteText">Her yeni adım ve hikâye sonu bir kez kazandırır. Her gün beş farklı vakit görevi var. Günün üç adımını tamamlarsan 10 Lingocoin daha kazanırsın.</p>
  <button class="primary wide" data-action="shop">${icon('bag')} Mağazayı aç</button>`);
 }
 function cityNav(){
- const section=({encounter:'city',mission:'city',tape:'home',radio:'home',lesson:'home',object:'room'})[view]||view;
- $('nav').innerHTML=[['city','city','Şehir'],['home','tape','Dersler'],['room','room','Odam'],['practicePage','bars','Pratik'],['words','book','Defterim']].map(([a,ic,name])=>`<button data-action="${a}" ${a===section?'aria-current="page"':''}>${icon(ic,19)}${name}</button>`).join('');
+ const section=({encounter:'city',mission:'city',tape:'home',radio:'home',lesson:'home',object:'room',world:'explore'})[view]||view;
+ $('nav').innerHTML=[['city','city','Şehir'],['home','tape','Dersler'],['explore','map','Keşfet'],['room','room','Odam'],['practicePage','bars','Pratik'],['words','book','Defterim']].map(([a,ic,name])=>`<button data-action="${a}" ${a===section?'aria-current="page"':''}>${icon(ic,19)}${name}</button>`).join('');
  $('profile').innerHTML=`<button class="cash" title="Lingocoin hesabı" data-action="wallet" aria-label="${coins()} Lingocoin">${money(coins())}</button><button class="streak" data-action="stats" title="İlerlemem" aria-label="İlerlemem, ${streak()} günlük seri">${icon('fire',21)} ${streak()}<span>gün</span></button><button class="circle" aria-label="Ayarlar" data-action="settings">${icon('settings',22)}</button><button class="avatar" aria-label="Profilim" data-action="profile">${s.nick?escapeHtml([...s.nick][0].toLocaleUpperCase('tr')):icon('user',22)}</button>`;
 }
 function jumpTo(a){

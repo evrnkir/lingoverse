@@ -18,7 +18,7 @@ const istanbulNotes=[
 const planSteps=[
  ['task','clock','Günlük görev','Bir vakit görevini bitir','planTask'],
  ['story','album','Sokak hikâyesi','Bir karakterle bir sahneyi bitir','planStory'],
- ['lesson','tape','Ders adımı','Kayıp Frekans’ta bir adım çöz','planLesson']
+ ['lesson','tape','Ders veya keşif','Bir ders adımı ya da Keşfet sorusu çöz','planLesson']
 ];
 
 // Yeni oyuncu: henüz hiçbir ders, görev veya hikâye sonu yok.
@@ -100,5 +100,5 @@ function cityNote(){
  const [text,key]=istanbulNotes[day()%istanbulNotes.length],ph=key&&phrases[key];
  return `<section class="card cityNote"><span class="noteIcon">${icon('pin',22)}</span>
   <div class="noteBody"><span class="kicker">BUGÜN İSTANBUL’DA</span><p class="noteFact">${text}</p>
-  ${ph?`<div class="noteWord"><span lang="en">${ph[0]}</span><small lang="tr">${ph[1]}</small>${recordings.has(key)?speaker(key,'İfadeyi dinle'):''}</div>`:''}</div></section>`;
+  ${ph?`<div class="noteWord"><span lang="en">${ph[0]}</span><small lang="tr">${ph[1]}</small>${recordings.has(key)?speaker(key,'İfadeyi dinle'):''}</div>`:''}<button class="link" data-action="world">${icon('map',17)} Açık dünyada yürü</button></div></section>`;
 }

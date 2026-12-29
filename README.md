@@ -1,4 +1,4 @@
-# Lingoverse v0.5 · Yaşayan İstanbul
+# Lingoverse v0.7 · Yaşayan İstanbul
 
 İstanbul sokaklarında geçen kısa hikâyelerle başlangıç düzeyinde İngilizce çalış. Kadıköy’de Emma’ya yardım et, Galata’da Jack’in şarkısını seç veya Beyoğlu’nda Arthur’un sahafına uğra. Kişisel seçimlerin hikâyenin sonunu değiştirir. Dinleme sorularında bir kelimeyi kaçırırsan ipucuna bakıp yeniden deneyebilirsin.
 
@@ -30,6 +30,8 @@ Kayıtların kullandığın tarayıcıda ve site adresinde saklanır. Sunucuda h
 
 ## Bu sürümde
 
+- **Açık dünya** (prototip): haritada yürü, karakterlerle konuş, keşif kartlarını aç. Boğaz köprüsü 2 damgayla açılır.
+- **Keşfet** semt, mutfak, tarih ve müzik için 12 kısa kart sunar. Her doğru cevap bir damga ve 5 Lingocoin kazandırır.
 - **İlk kez giren biri** üç adımlık bir karşılama penceresi görür ve tek bir düğmeyle ilk derse geçer. Pencere yalnızca bir kez açılır. Dönüp tekrar okumak için **Nasıl oynanır?** bağlantısını kullan.
 - **Dersler** menüde, eskiden “Hikâye” olan sekmenin yeni adıdır. **Kayıp Frekans** yedi ders, 35 adım, yedi kaset bulmacası ve radyo finali içerir.
 - **Günün planı** her gün üç adımdan oluşur: bir vakit görevi, bir sokak sahnesi ve bir ders adımı. Üçünü de tamamlayan her gün 10 Lingocoin kazanır ve serin uzar.

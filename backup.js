@@ -31,6 +31,7 @@ function backupState(data){
  dst.difficult=unique(list(data.difficult,200,word));
  dst.days=unique(list(data.days,50000,n=>int(n,100000)));
 dst.planDays=unique(list(data.planDays??[],4000,n=>int(n,100000)));
+dst.stamps=unique(list(data.stamps??[],100,v=>flag(v,xIds)));
  for(const [d,n] of Object.entries(data.daily)){
   if(!/^\d{1,6}$/.test(d))bad();
   dst.daily[d]=int(n);

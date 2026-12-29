@@ -218,8 +218,8 @@ function go(page){stopAudio();view=page;render(true)}
 function render(jump=false,focus=''){
  document.documentElement.classList.toggle('calm',!s.motion);
  $('app').className=['home','city'].includes(view)?'':'wrap sub';$('announce').textContent='';topBar();
- $('app').innerHTML=({city,encounter,mission,room,home,practicePage,words,stats,lesson,tape:tapePage,radio:radioPage}[view])();
- document.title=({city:'Yaşayan İstanbul',encounter:cast[friend].title,mission:'Günlük görev',room:'Odam',home:'Kayıp Frekans',lesson:route().name,tape:'Kaset '+pad(s.active+1),radio:'Kayıp yayın',practicePage:'Pratik',words:'Defterim',stats:'İlerlemem'}[view])+' · Lingoverse';
+ $('app').innerHTML=({city,encounter,mission,room,home,practicePage,words,stats,lesson,tape:tapePage,radio:radioPage,explore:explorePage,world:worldPage}[view])();
+ document.title=({city:'Yaşayan İstanbul',encounter:cast[friend].title,mission:'Günlük görev',room:'Odam',home:'Kayıp Frekans',lesson:route().name,tape:'Kaset '+pad(s.active+1),radio:'Kayıp yayın',practicePage:'Pratik',words:'Defterim',stats:'İlerlemem',explore:'Keşfet',world:'Açık dünya'}[view])+' · Lingoverse';
  if(jump)window.scrollTo(0,0);
  if(focus)$(focus)?.focus({preventScroll:true});
  syncSound();save();
