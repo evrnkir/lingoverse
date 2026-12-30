@@ -71,7 +71,7 @@ function grantStop(n){
 let xTab='all',xRound=null;
 function exploreHead(map){
  return `<div class="between atlasHead"><h1>İstanbul’u <em>keşfet</em></h1>
- <div class="atlasTabs"><button data-action="world" aria-pressed="${map}">${icon('map',18)} Harita</button>
+ <div class="atlasTabs"><button data-action="street">${icon('streets',18)} Açık Dünya</button><button data-action="world" aria-pressed="${map}">${icon('map',18)} Harita</button>
  <button data-action="passport" aria-pressed="${!map}">${icon('passport',18)} Pasaport <span>${s.stamps.length}/12</span></button></div></div>`;
 }
 function passportGrid(){

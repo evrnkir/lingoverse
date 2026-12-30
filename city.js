@@ -24,18 +24,18 @@ const endingCount=()=>cityData().ends.reduce((a,b)=>a+b.length,0);
 function ledger(){return ledgerFor(s)}
 function ledgerFor(state){
  const u=state.city;
- return [20,state.units.reduce((t,v)=>t+v.max*2,0),state.found.length*5,u.ends.flat().length*10,u.tasks.length*10,-u.owned.reduce((sum,id)=>sum+inventory[id][2],0),(state.planDays||[]).length*10,(state.stamps||[]).length*5,(state.walkDays||[]).length*10];
+ return [20,state.units.reduce((t,v)=>t+v.max*2,0),state.found.length*5,u.ends.flat().length*10,u.tasks.length*10,-u.owned.reduce((sum,id)=>sum+inventory[id][2],0),(state.planDays||[]).length*10,(state.stamps||[]).length*5,(state.walkDays||[]).length*10,(state.street?.done.length||0)*5];
 }
 const coins=()=>ledger().reduce((a,b)=>a+b,0);
 function wallet(){
  openModal('Lingocoin',`<div class="coinHero">${money(coins())} <small>kullanılabilir</small></div><p>Bu jetonları odandaki eşyalar için kullanabilirsin. Gerçek para gerekmez.</p>
- ${ledger().map((n,i)=>`<div class="setting coinRow"><span>${['Hoş geldin hediyesi','Yeni ders adımı · 2','Çözülen kaset · 5','Yeni hikâye sonu · 10','Günlük görev · 10','Mağazada harcadıkların','Günün planı · 10','Keşif damgası · 5','Günün rotası · 10'][i]}</span><b>${n>0?'+':''}${n||0}</b></div>`).join('')}
+ ${ledger().map((n,i)=>`<div class="setting coinRow"><span>${['Hoş geldin hediyesi','Yeni ders adımı · 2','Çözülen kaset · 5','Yeni hikâye sonu · 10','Günlük görev · 10','Mağazada harcadıkların','Günün planı · 10','Keşif damgası · 5','Günün rotası · 10','Açık dünyada yeni görev · 5'][i]}</span><b>${n>0?'+':''}${n||0}</b></div>`).join('')}
  <p class="noteText">Her yeni adım ve hikâye sonu bir kez kazandırır. Her gün beş farklı vakit görevi var. Günün üç adımını tamamlarsan 10 Lingocoin daha kazanırsın.</p>
  <button class="primary wide" data-action="shop">${icon('bag')} Mağazayı aç</button>`);
 }
 function cityNav(){
  const section=({encounter:'city',mission:'city',tape:'home',radio:'home',lesson:'home',object:'room',world:'explore'})[view]||view;
- $('nav').innerHTML=[['city','city','Şehir'],['home','tape','Dersler'],['explore','map','Keşfet'],['room','room','Odam'],['practicePage','bars','Pratik'],['words','book','Defterim']].map(([a,ic,name])=>`<button data-action="${a}" ${a===section?'aria-current="page"':''}>${icon(ic,19)}${name}</button>`).join('');
+ $('nav').innerHTML=[['city','city','Şehir'],['street','streets','Açık Dünya'],['home','tape','Dersler'],['explore','map','Keşfet'],['room','room','Odam'],['practicePage','bars','Pratik'],['words','book','Defterim']].map(([a,ic,name])=>`<button data-action="${a}" ${a===section?'aria-current="page"':''}>${icon(ic,19)}${name}</button>`).join('');
  $('profile').innerHTML=`<button class="cash" title="Lingocoin hesabı" data-action="wallet" aria-label="${coins()} Lingocoin">${money(coins())}</button><button class="streak" data-action="stats" title="İlerlemem" aria-label="İlerlemem, ${streak()} günlük seri">${icon('fire',21)} ${streak()}<span>gün</span></button><button class="circle" aria-label="Ayarlar" data-action="settings">${icon('settings',22)}</button><button class="avatar" aria-label="Profilim" data-action="profile">${s.nick?escapeHtml([...s.nick][0].toLocaleUpperCase('tr')):icon('user',22)}</button>`;
 }
 function jumpTo(a){
@@ -85,8 +85,9 @@ function city(){
  <div class="wrap cityInner"><div class="cityIntro">
  <button class="clockFace" data-action="times" title="Vakit seç">${icon(id===3?'moon':'sun',20)} <span>${tag.toLocaleUpperCase('tr')}</span><i></i><span id="clockText">${timeLabel()}</span> ${previewTime<0?'':'· ÖNİZLEME'} ${icon('down',16)}</button>
  <h1>Yaşayan <em>İstanbul</em></h1>
- <p>Her gün birkaç dakika İngilizce. İstanbul sokaklarında üç yabancıyla konuş, seçimlerinle hikâyenin sonunu değiştir.</p>
- <div class="heroActions">${isNewPlayer()?`<button class="primary" data-action="startFirst">${icon('play',17)} Başla · İlk ders</button>`:`<button class="primary" data-action="task" data-key="${i}" title="${title}">${icon(done?'check':'play',17)} ${done?'Görevi tekrarla':(i===4?'Gece':tag)+' görevi'}</button>`}<button class="secondary atlasLaunch" data-action="world">${icon('map',20)} Haritayı keşfet</button></div></div>
+ <p>İstanbul sokaklarında İngilizce öğren. Kafede sipariş ver, yeni insanlarla tanış ve Galata’nın yolunu aç.</p>
+ <div class="heroActions"><button class="primary" data-action="street">${icon('streets',20)} Açık dünyaya gir</button>${isNewPlayer()?`<button class="secondary atlasLaunch" data-action="startFirst">${icon('play',17)} İlk ders</button>`:`<button class="secondary atlasLaunch" data-action="task" data-key="${i}" title="${title}">${icon(done?'check':'play',17)} ${done?'Görevi tekrarla':(i===4?'Gece':tag)+' görevi'}</button>`}</div>
+ <div class="heroMap9"><button class="link" data-action="world">${icon('map',17)} Haritayı keşfet</button><button class="link" data-action="intro">${icon('info9',17)} Nasıl oynanır?</button></div></div>
  <div class="cityWeather"><button class="ambience" data-action="rain" aria-pressed="${u.rain}">${icon('rain',19)} Yağmur</button><button class="ambience" data-action="ambient" aria-pressed="${amb}">${icon('mute',18)}${icon('sound',18)} Vapur sesi</button></div></div></section>
  <div class="wrap homeContent urban">${planCard()}${cityNote()}<div class="between sectionTitle"><h2>Sokak hikâyeleri</h2><button class="link" data-action="memories">${icon('album',19)} Anılarım <span>${endingCount()}/18</span></button></div>
  <div class="castGrid">${cast.map(personTile).join('')}</div>

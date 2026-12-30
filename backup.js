@@ -32,6 +32,22 @@ function backupState(data){
  dst.days=unique(list(data.days,50000,n=>int(n,100000)));
  dst.planDays=unique(list(data.planDays??[],4000,n=>int(n,100000)));
  dst.stamps=unique(list(data.stamps??[],xIds.length,v=>flag(v,xIds)));
+ if(data.street!==undefined){
+  const t=data.street,z=dst.street;
+  z.area=int(t.area,districts.length-1);
+  z.x=int(t.x,962,38);z.y=int(t.y,960,800);
+  z.weather=int(t.weather,3);
+  z.look=list(t.look,5,(v,i)=>int(v,lookNames9[i].length-1));
+  z.done=unique(list(t.done,streetJobs.length,n=>int(n,streetJobs.length-1)));
+  if(z.look.length!==5||(z.look[4]===3&&!z.done.includes(3)))bad();
+  const progress=freshStreet();
+  for(const id of z.done){
+   if(id<15&&!unlocked9(jobArea(id),progress))bad();
+   if(id>12&&id<15&&!progress.done.includes(id-1))bad();
+   progress.done.push(id);
+  }
+  if(!unlocked9(z.area,z))bad();
+ }
  dst.introSeen=bool(data.introSeen??false);
  if(data.plan){
   const p=data.plan;
@@ -73,7 +89,7 @@ function backupState(data){
  return dst;
 }
 function downloadBackup(){
- const pack={app:'Lingoverse',version:5,state:s};
+ const pack={app:'Lingoverse',version:6,state:s};
  const url=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}));
  const link=document.createElement('a');
  link.href=url;link.download='Lingoverse-ilerlemem.json';document.body.append(link);link.click();link.remove();
@@ -86,7 +102,7 @@ document.addEventListener('change',async e=>{
   if(file.size>2000000)throw Error();
   const data=JSON.parse(await file.text());
   if(!$('modal').open||$('loadProgress')!==field)return;
-  if(data.app!=='Lingoverse'||![4,5].includes(data.version))throw Error();
+  if(data.app!=='Lingoverse'||![4,5,6].includes(data.version))throw Error();
   importCandidate=backupState(data.state);
   const n=importCandidate;
   openModal('İlerleme yüklensin mi?',`<p>${escapeHtml(n.nick||'Gezgin')} · ${n.units.reduce((t,v)=>t+v.max*10,0)} XP · ${n.city.ends.flat().length} anı</p><p>Bu tarayıcıdaki mevcut ilerlemenin ve oda düzeninin yerini dosyadaki kayıt alacak.</p><button class="primary wide" data-action="importNow">Yedeği kullan</button><button class="secondary wide" data-action="close">Vazgeç</button>`);
@@ -97,7 +113,7 @@ document.addEventListener('change',async e=>{
 });
 function finishBackup(){
  if(!importCandidate)return;
- s=importCandidate;importCandidate=null;resetWalk();
+ s=importCandidate;importCandidate=null;streetLight=-1;resetWalk();
  pinned=s.active;freq=883;previewTime=-1;wordSearch='';filter='all';favOnly=false;expanded=false;moving=null;roomTab='owned';
  setStep();jumpTo('city');toast('İlerlemen yüklendi.');
 }

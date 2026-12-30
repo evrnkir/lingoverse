@@ -41,7 +41,7 @@ function fresh(i){
  return {pos:0,max:0,solved:false,errors:0,firstTry:0,completions:0,lastScore:0,usedText:false,lastUsedText:false,order:shuffle(routes[i].steps[3].options)[0]};
 }
 function initial(){
- return {city:freshCity(),found:[],onAir:false,units:routes.map((_,i)=>fresh(i)),active:0,nick:'',goal:5,days:[],daily:{},words:[],review:{},difficult:[],effects:true,motion:true,auto:true,speed:1,planDays:[],introSeen:false,plan:null,stamps:[],walk:null,walkDays:[]};
+ return {street:freshStreet(),city:freshCity(),found:[],onAir:false,units:routes.map((_,i)=>fresh(i)),active:0,nick:'',goal:5,days:[],daily:{},words:[],review:{},difficult:[],effects:true,motion:true,auto:true,speed:1,planDays:[],introSeen:false,plan:null,stamps:[],walk:null,walkDays:[]};
 }
 function restore(){
  const blank=initial();
@@ -272,6 +272,7 @@ function guess(k){
  trackDay(ok);review(q.key,ok);save();askQuiz();
 }
 function handle(action,k){
+ if(action==='street'||action.startsWith('st-')){streetAction9(action,k);return}
  const i=Number(k);
  switch(action){
  case 'home':case 'words':case 'stats':go(action);break;
@@ -302,8 +303,8 @@ function handle(action,k){
  case 'backup':downloadBackup();break;
  case 'loadBackup':$('loadProgress').click();break;
  case 'importNow':finishBackup();break;
- case 'confirm':openModal('İlerleme sıfırlansın mı?',`<p>Bu tarayıcıdaki profil, puanlar, anılar, oda, jetonlar, kayıtlı kelimeler ve tekrar geçmişi silinecek.</p><div class="rowbuttons"><button class="secondary" data-action="close">Vazgeç</button><button class="danger" data-action="reset">Sıfırla</button></div>`);break;
- case 'reset':$('modal').close();s=initial();resetWalk();favOnly=false;filter='all';wordSearch='';freq=883;expanded=false;setStep();previewTime=-1;roomTab='owned';moving=null;go('city');maybeIntro();break;
+ case 'confirm':openModal('İlerleme sıfırlansın mı?',`<p>Bu tarayıcıdaki profil, açık dünya karakteri, görevler, puanlar, anılar, oda, jetonlar, kayıtlı kelimeler ve tekrar geçmişi silinecek.</p><div class="rowbuttons"><button class="secondary" data-action="close">Vazgeç</button><button class="danger" data-action="reset">Sıfırla</button></div>`);break;
+ case 'reset':$('modal').close();s=initial();streetLight=-1;resetWalk();favOnly=false;filter='all';wordSearch='';freq=883;expanded=false;setStep();previewTime=-1;roomTab='owned';moving=null;go('city');maybeIntro();break;
  case 'fav':s.words=s.words.includes(k)?s.words.filter(a=>a!==k):[...s.words,k];render();toast(s.words.includes(k)?'İfade kaydedildi.':'İfade kayıtlardan çıkarıldı.');break;
  case 'voiced':case 'favs':case 'all':filter=action;wordSearch='';favOnly=action==='favs';render();break;
  case 'practice':startQuiz(k);break;
@@ -328,7 +329,7 @@ document.addEventListener('click',e=>{
  handle(action,key);
  if(keyboard&&document.activeElement===document.body&&['pick','tr','fav','speed','all','favs','map','list'].includes(action))document.querySelector(`[data-action="${action}"]${key?'[data-key="'+key+'"]':''}`)?.focus({preventScroll:true});
 });
-$('modal').addEventListener('close',()=>{if(skipClose){skipClose=false;return}stopMix();clearTake();stopAudio();if(quiz)render();quiz=null});
+$('modal').addEventListener('close',()=>{if(game9)refresh9();if(skipClose){skipClose=false;return}stopMix();clearTake();stopAudio();if(quiz)render();quiz=null});
 $('modal').addEventListener('submit',e=>{
  if(e.target.id!=='personal')return;
  e.preventDefault();s.nick=$('nickname').value.trim();s.goal=Number(new FormData(e.target).get('goal'));
@@ -356,8 +357,13 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&(!e.target.closest('button')||e.target.closest('.choice'))){e.preventDefault();$('primary').click()}
 });
 
-Object.assign(icons,urbanIcons);
+Object.assign(icons,urbanIcons,extras9);
+const streetHash=()=>window.location?.hash==='#acik-dunya';
+if(streetHash()){view='street';s.introSeen=true}
 setStep();render();
-maybeIntro();
+window.addEventListener('hashchange',()=>{
+ if(streetHash()&&view!=='street')handle('street');
+ else if(!streetHash()&&view==='street')jumpTo('city');
+});
 setInterval(clockUpdate,15000);
 document.addEventListener("visibilitychange",clockUpdate);

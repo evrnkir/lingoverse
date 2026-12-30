@@ -18,11 +18,11 @@ const istanbulNotes=[
 const planSteps=[
  ['task','clock','Günlük görev','Bir vakit görevini bitir','planTask'],
  ['story','album','Sokak hikâyesi','Bir karakterle bir sahneyi bitir','planStory'],
- ['lesson','tape','Ders veya keşif','Bir ders adımını veya konuşmayı bitir','planLesson']
+ ['lesson','tape','Ders veya açık dünya','Bir ders adımını veya konuşmayı bitir','planLesson']
 ];
 
 // Yeni oyuncu: henüz hiçbir ders, görev veya hikâye sonu yok.
-const isNewPlayer=()=>s.stamps.length===0&&xp()===0&&cityData().tasks.length===0&&endingCount()===0&&!s.onAir;
+const isNewPlayer=()=>!s.street.done.length&&s.stamps.length===0&&xp()===0&&cityData().tasks.length===0&&endingCount()===0&&!s.onAir;
 
 function planToday(){
  const d=day();
@@ -70,14 +70,14 @@ function planLesson(){
 
 function openIntro(){
  s.introSeen=true;save();
- openModal('Lingoverse’e hoş geldin',`<p class="introLead">İstanbul’da üç karakterle her gün birkaç dakika İngilizce çalış. Yapman gereken şeyler çok basit:</p>
+ openModal('Lingoverse’e hoş geldin',`<p class="introLead">Açık dünyada sokakta yürüyüp bir kapıya ya da birine dokun. Hazır olduğunda İngilizce konuşmaya başla.</p>
   <ol class="introSteps">
    <li><span>1</span><div><b>Dinle</b><p>Gerçek İngilizce replikleri dinle. Anlamakta zorlanırsan metni aç.</p></div></li>
    <li><span>2</span><div><b>Seç</b><p>Doğru cevabı bul. Yanlış seçersen ipucu al ve tekrar dene.</p></div></li>
    <li><span>3</span><div><b>Kazan</b><p>Günlük planını tamamla, serini koru ve kazandığın Lingocoin ile odanı süsle.</p></div></li>
   </ol>
   <button class="primary wide" data-action="startFirst" autofocus>${icon('play',18)} İlk dersi başlat</button>
-  <button class="secondary wide" data-action="close">Önce şehri gezeyim</button>`);
+  <button class="secondary wide" data-action="street">${icon("streets",19)} Açık dünyaya gir</button>`);
  $('modal').className='introModal';
 }
 

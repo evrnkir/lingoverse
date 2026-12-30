@@ -220,10 +220,16 @@ function go(page){
  stopAudio();view=page;render(true);
 }
 function render(jump=false,focus=''){
+ if(game9)quitStreet9();
+ if(view!=='street')document.documentElement.classList.remove('wide9');
+ if(window.location&&streetHash()!==(view==='street')){
+  try{window.history.replaceState(null,'',view==='street'?'#acik-dunya':location.pathname+location.search)}catch{}
+ }
  document.documentElement.classList.toggle('calm',!s.motion);
- $('app').className=['home','city'].includes(view)?'':'wrap sub';$('announce').textContent='';topBar();
- $('app').innerHTML=({city,encounter,mission,room,home,practicePage,words,stats,lesson,tape:tapePage,radio:radioPage,explore:explorePage,world:worldPage}[view])();
- document.title=({city:'Yaşayan İstanbul',encounter:cast[friend].title,mission:'Günlük görev',room:'Odam',home:'Kayıp Frekans',lesson:route().name,tape:'Kaset '+pad(s.active+1),radio:'Kayıp yayın',practicePage:'Pratik',words:'Defterim',stats:'İlerlemem',explore:'Keşfet',world:'İstanbul haritası'}[view])+' · Lingoverse';
+ $('app').className=['home','city','street'].includes(view)?'':'wrap sub';$('announce').textContent='';topBar();
+ $('app').innerHTML=({city,encounter,mission,room,home,practicePage,words,stats,lesson,tape:tapePage,radio:radioPage,explore:explorePage,world:worldPage,street:streetPage}[view])();
+ if(view==='street')startStreet9();
+ document.title=({city:'Yaşayan İstanbul',encounter:cast[friend].title,mission:'Günlük görev',room:'Odam',home:'Kayıp Frekans',lesson:route().name,tape:'Kaset '+pad(s.active+1),radio:'Kayıp yayın',practicePage:'Pratik',words:'Defterim',stats:'İlerlemem',explore:'Keşfet',world:'İstanbul haritası',street:'Açık Dünya'}[view])+' · Lingoverse';
  if(jump)window.scrollTo(0,0);
  if(focus)$(focus)?.focus({preventScroll:true});
  syncSound();save();

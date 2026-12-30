@@ -1,11 +1,24 @@
-# Lingoverse v0.8 · Yaşayan İstanbul
+# Lingoverse v0.9 · Yaşayan İstanbul
 
 Lingoverse, İstanbul’da geçen hikâyeler ve kısa konuşmalarla başlangıç düzeyinde İngilizce çalışabileceğin bir web uygulaması.
 
-## İlk tur
+[Açık Dünya’da oyna](https://evrnkir.github.io/lingoverse/#acik-dunya) · [Şehre git](https://evrnkir.github.io/lingoverse/)
 
-1. Arşivi çıkart ve `index.html` dosyasını tarayıcında aç. Ek kurulum gerekmez.
-2. İngilizceye yeni başlıyorsan **İlk dersi başlat** seçeneğini kullan. Haritaya gitmek için **Önce şehri gezeyim** ve ardından **Keşfet** düğmesine bas.
+## v0.9 · Açık Dünya
+
+Kadıköy rıhtımında başla. **Karakterim** menüsünde saçını, ceketini ve aksesuarını seç. İskele Kafe’ye uğrayıp bir kahve sipariş et. Konuşmaları dinleyebilir, çeviriye bakabilir ve sözcükleri sıraya koyabilirsin. Bazı replikler yazılıdır. Mekânlarda **Eşyaları keşfet** ile iki nesneyi incele ve dilersen defterine ekle.
+
+- Zemine dokunarak ya da yön tuşları ve WASD ile yürü. Bir kapıya veya kişiye dokunduğunda yanına yürürsün. Yakındaysan **E** tuşuyla etkileşime geçebilirsin.
+- Telefonda yön düğmelerini basılı tut. Sağ üstteki genişletme simgesiyle oyun alanını büyütebilirsin. Çıkmak için aynı simgeyi veya Esc tuşunu kullan.
+- **G** veya **Görevler** ile ana görevleri gör. İki farklı ana görev Çarşı’yı, beş farklı ana görev Galata’yı açar. Sol üstteki semt adından bölge değiştir.
+- Üç bölgede altı mekân, altı sokak karakteri, beş rastgele karşılaşma ve kayıp kedi Misket’in üç aşamalı gizli görevi var. Toplam 36 adımda İngilizce çalışabilirsin.
+- Her farklı görevin ilk tamamlanışı 5 Lingocoin verir. **Çantam** bölümünde hatıralarını ve Misket’in ipuçlarını gör. Kazandığın mavi atkıyı takabilir, İstanbul plağını çalabilirsin.
+- Saat düğmesinden günün vaktini ve havayı seç. Otomatik vakit cihaz saatini izler. Açık, bulutlu ve yağmurlu hava oyun içinde simüle edilir.
+
+## İlk ders ve kurulum
+
+1. Projeyi klasörleriyle birlikte indir. Arşivi açıp `index.html` dosyasını çalıştır. Ek paket gerekmez.
+2. İngilizceye yeni başlıyorsan ana sayfada **İlk ders** veya menüde **Dersler** seçeneğini kullan. **Keşfet** ile harita ve pasaporta geçebilirsin.
 3. **Günün rotası** listesinden bir durak seç. Kaydı dinle, Türkçe karşılığını bul ve İngilizce cevabı kur. Gerektiğinde **Metni göster**, **İpucu** veya yavaş dinlemeyi kullan.
 4. Kendi sesini örnekle karşılaştırmak için **Ses provası yap** düğmesine bas. Tarayıcın mikrofon izni isteyebilir. Kayıt en fazla sekiz saniye sürer, cihazında kalır ve pencereyi kapattığında silinir. Mikrofon olmadan da bütün görevleri bitirebilirsin.
 
@@ -27,7 +40,7 @@ Lingoverse, İstanbul’da geçen hikâyeler ve kısa konuşmalarla başlangıç
 
 ## İlerlemeni koru
 
-Kayıtların kullandığın tarayıcı ve site adresine bağlıdır. Bir sunucuya gönderilmez. Aynı adreste v0.7 kayıtları otomatik olarak açılır. v0.8, v0.4 ile v0.7 arasındaki sürümlerin ilerleme yedeklerini de okuyabilir. Eski sürümler v0.8 yedeklerini okuyamaz.
+Kayıtların kullandığın tarayıcı ve site adresine bağlıdır. Bir sunucuya gönderilmez. Aynı adreste önceki kayıtlar otomatik olarak açılır. v0.9 karakterini, bölgeni, konumunu ve tamamladığın görevleri de kaydeder. 4, 5 ve 6 numaralı yedek biçimlerini okuyabilir. v0.9 yedekleri daha eski sürümlerde açılmaz.
 
 1. Kayıtlı ilerlemenin olduğu adreste **Ayarlar → İlerlemeyi taşı → İndir** yoluyla JSON dosyanı al.
 2. Yeni adreste **Ayarlar → Dosyadan yükle** ile dosyayı seç. Ekrandaki adı, XP’yi ve anı sayısını kontrol et.
@@ -41,4 +54,4 @@ Arşivi açınca `index.html`, diğer JS ve CSS dosyaları, `assets/` ve `city/`
 
 ## Geliştirme
 
-`world.js` haritayı ve dolaşımı, `explore.js` konuşma adımlarını, `atlas.css` bu ekranların görünümünü yönetir. `walk-waves.js` yeni kayıtların dalga biçimlerini içerir. Ses dosyaları ve kartpostal çizimleri `city/` içindedir. `assets/` klasörü ders görsellerini, sesleri, yerel yazı tiplerini ve lisanslarını içerir. Uygulama API anahtarı veya derleme gerektirmez.
+`streets/` içinde `walk.js` hareketi ve bölge geçişlerini, `game.js` konuşmaları ve çantayı, `actors.js` karakterleri, `missions.js` ise görevleri içerir. `world.js` haritayı ve dolaşımı, `explore.js` konuşma adımlarını, `atlas.css` bu ekranların görünümünü yönetir. `walk-waves.js` yeni kayıtların dalga biçimlerini içerir. Ses dosyaları ve kartpostal çizimleri `city/` içindedir. `assets/` klasörü ders görsellerini, sesleri, yerel yazı tiplerini ve lisanslarını içerir. Uygulama API anahtarı veya derleme gerektirmez.
