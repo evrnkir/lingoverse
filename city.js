@@ -1,5 +1,8 @@
 'use strict';
 const urbanIcons={
+ passport:'<rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="4.5"/><path d="M7.5 10h9M9 18h6M12 5.5q-4 4.5 0 9 4-4.5 0-9"/>',
+ lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/>',
+ forward:'<path d="m9 5 7 7-7 7"/>',
  city:'<path d="M2 21h20M5 21V10l5-7 5 7v11M4 10h12M7 14h6m-3 4v3m5-9 5-3v12"/>',
  room:'<path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/>',
  chat:'<path d="M20 11a8.4 8.4 0 0 1-8.5 8c-1.1 0-2.1-.2-3.1-.6L3 20l1.5-5A8.1 8.1 0 0 1 3 11a8.5 8.5 0 1 1 17 0ZM8 11h.1m3.5 0h.1m3.4 0h.1"/>',
@@ -21,12 +24,12 @@ const endingCount=()=>cityData().ends.reduce((a,b)=>a+b.length,0);
 function ledger(){return ledgerFor(s)}
 function ledgerFor(state){
  const u=state.city;
- return [20,state.units.reduce((t,v)=>t+v.max*2,0),state.found.length*5,u.ends.flat().length*10,u.tasks.length*10,-u.owned.reduce((sum,id)=>sum+inventory[id][2],0),(state.planDays||[]).length*10,(state.stamps||[]).length*5];
+ return [20,state.units.reduce((t,v)=>t+v.max*2,0),state.found.length*5,u.ends.flat().length*10,u.tasks.length*10,-u.owned.reduce((sum,id)=>sum+inventory[id][2],0),(state.planDays||[]).length*10,(state.stamps||[]).length*5,(state.walkDays||[]).length*10];
 }
 const coins=()=>ledger().reduce((a,b)=>a+b,0);
 function wallet(){
  openModal('Lingocoin',`<div class="coinHero">${money(coins())} <small>kullanılabilir</small></div><p>Bu jetonları odandaki eşyalar için kullanabilirsin. Gerçek para gerekmez.</p>
- ${ledger().map((n,i)=>`<div class="setting coinRow"><span>${['Hoş geldin hediyesi','Yeni ders adımı · 2','Çözülen kaset · 5','Yeni hikâye sonu · 10','Günlük görev · 10','Mağazada harcadıkların','Günün planı · 10','Keşif damgası · 5'][i]}</span><b>${n>0?'+':''}${n||0}</b></div>`).join('')}
+ ${ledger().map((n,i)=>`<div class="setting coinRow"><span>${['Hoş geldin hediyesi','Yeni ders adımı · 2','Çözülen kaset · 5','Yeni hikâye sonu · 10','Günlük görev · 10','Mağazada harcadıkların','Günün planı · 10','Keşif damgası · 5','Günün rotası · 10'][i]}</span><b>${n>0?'+':''}${n||0}</b></div>`).join('')}
  <p class="noteText">Her yeni adım ve hikâye sonu bir kez kazandırır. Her gün beş farklı vakit görevi var. Günün üç adımını tamamlarsan 10 Lingocoin daha kazanırsın.</p>
  <button class="primary wide" data-action="shop">${icon('bag')} Mağazayı aç</button>`);
 }
@@ -50,7 +53,9 @@ function timesMenu(){
  <div class="choices">${times.map(([label,art,title],i)=>`<button class="choice timePick ${previewTime===i?'chosen':''}" data-action="time" data-key="${i}"><img src="city/city${art}.webp" alt=""><span>${label}<small>${title}</small></span>${timeDone(i)?icon('check'):money(10)}</button>`).join('')}</div>`);
 }
 function clockUpdate(){
- if(view!=='city'||document.hidden||$('modal').open)return;
+ if(document.hidden||$('modal').open)return;
+ if(view==='world'&&s.walk?.d!==day()){render();return}
+ if(view!=='city')return;
  if(displayedTime!==timeNow()||displayedDate!==day()) render();
  else if($('clockText'))$('clockText').textContent=timeLabel();
 }
@@ -81,7 +86,7 @@ function city(){
  <button class="clockFace" data-action="times" title="Vakit seç">${icon(id===3?'moon':'sun',20)} <span>${tag.toLocaleUpperCase('tr')}</span><i></i><span id="clockText">${timeLabel()}</span> ${previewTime<0?'':'· ÖNİZLEME'} ${icon('down',16)}</button>
  <h1>Yaşayan <em>İstanbul</em></h1>
  <p>Her gün birkaç dakika İngilizce. İstanbul sokaklarında üç yabancıyla konuş, seçimlerinle hikâyenin sonunu değiştir.</p>
- <div class="heroActions">${isNewPlayer()?`<button class="primary" data-action="startFirst">${icon('play',17)} Başla · İlk ders</button>`:`<button class="primary" data-action="task" data-key="${i}" title="${title}">${icon(done?'check':'play',17)} ${done?'Görevi tekrarla':(i===4?'Gece':tag)+' görevi'}</button>`}<button class="secondary trailer" data-action="home">${icon('tape',21)} Dersler</button></div></div>
+ <div class="heroActions">${isNewPlayer()?`<button class="primary" data-action="startFirst">${icon('play',17)} Başla · İlk ders</button>`:`<button class="primary" data-action="task" data-key="${i}" title="${title}">${icon(done?'check':'play',17)} ${done?'Görevi tekrarla':(i===4?'Gece':tag)+' görevi'}</button>`}<button class="secondary atlasLaunch" data-action="world">${icon('map',20)} Haritayı keşfet</button></div></div>
  <div class="cityWeather"><button class="ambience" data-action="rain" aria-pressed="${u.rain}">${icon('rain',19)} Yağmur</button><button class="ambience" data-action="ambient" aria-pressed="${amb}">${icon('mute',18)}${icon('sound',18)} Vapur sesi</button></div></div></section>
  <div class="wrap homeContent urban">${planCard()}${cityNote()}<div class="between sectionTitle"><h2>Sokak hikâyeleri</h2><button class="link" data-action="memories">${icon('album',19)} Anılarım <span>${endingCount()}/18</span></button></div>
  <div class="castGrid">${cast.map(personTile).join('')}</div>
@@ -93,6 +98,7 @@ function city(){
 let friend=0,trans=false,badPick=-1,newEnd=false;
 const currentScene=()=>cityData().scenes[friend];
 function startMeet(i,restart=false){
+ wFromMap=view==='world'||(restart&&wFromMap);
  friend=i;
  const u=cityData();
  if(!u.scenes[i]||restart||u.scenes[i].end>=0)u.scenes[i]={path:-1,checked:false,end:-1,miss:false};
@@ -104,7 +110,7 @@ function currentLine(){
  return cast[friend].id+(scene.end>=0?scene.end+4:scene.path+1);
 }
 const closePage=(kicker,title,back='city')=>`<div class="heading between">
- <div><div class="kicker">${kicker}</div><h1>${title}</h1></div><button class="circle" data-action="${back}" aria-label="${back==='city'?'Şehre dön':'Odama dön'}">${icon('x',24)}</button></div>`;
+ <div><div class="kicker">${kicker}</div><h1>${title}</h1></div><button class="circle" data-action="${back}" aria-label="${back==='city'?'Şehre dön':back==='world'?'Haritaya dön':'Odama dön'}">${icon('x',24)}</button></div>`;
 function dialogue(key){
  const [en,tr]=phrases[key];
  return `<div class="between"><strong class="speakerName">${icon('bars',20)} ${cast[friend].name}</strong>
@@ -142,10 +148,10 @@ function encounter(){
   content=`<div class="keepsake"><span class="result-top">${icon('album',18)} ${newEnd?'Yeni anı':'Anı defterinde'} ${newEnd?money('+10'):''}</span>
   <h3>${title}</h3><p>${summary}</p>${friend===1?playTune(x.path):''}</div>
   <div class="actions"><button class="link" data-action="restartMeet">${icon('retry',18)} Farklı bir son</button>
-  <button class="primary" data-action="city">Şehre dön</button></div>`;
+  <button class="primary" data-action="${wFromMap?'world':'city'}">${wFromMap?'Haritaya dön':'Şehre dön'}</button></div>`;
  }
  const last=rec[rec.length-1];
- return `${closePage(c.where.toLocaleUpperCase('tr')+' · SOKAK HİKÂYELERİ',c.title)}
+ return `${closePage(c.where.toLocaleUpperCase('tr')+' · SOKAK HİKÂYELERİ',c.title,wFromMap?'world':'city')}
  <div class="duo"><section class="card bigPortrait"><img src="city/friend${friend}.webp" alt="${c.name}">
  <div class="identity"><span class="bond">${icon('heart',17)} ${relation(rec.length)} · ${rec.length}/6</span><h2>${speaker}</h2>
  <p>${!p&&last!==undefined?'Son anınız “'+memoryName(friend,last)+'”. Bu kez hangi yolu seçeceksin?':!p?c.intro:'Sen · “'+(end<0?p.reply[0]:p.ends[end%2][0])+'”'}</p></div></section>
@@ -259,4 +265,3 @@ function urbanAction(a,k,i){
  default:roomAction(a,k,i);
  }
 }
-

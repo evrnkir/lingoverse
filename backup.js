@@ -30,8 +30,21 @@ function backupState(data){
  dst.words=unique(list(data.words,200,word));
  dst.difficult=unique(list(data.difficult,200,word));
  dst.days=unique(list(data.days,50000,n=>int(n,100000)));
-dst.planDays=unique(list(data.planDays??[],4000,n=>int(n,100000)));
-dst.stamps=unique(list(data.stamps??[],100,v=>flag(v,xIds)));
+ dst.planDays=unique(list(data.planDays??[],4000,n=>int(n,100000)));
+ dst.stamps=unique(list(data.stamps??[],xIds.length,v=>flag(v,xIds)));
+ dst.introSeen=bool(data.introSeen??false);
+ if(data.plan){
+  const p=data.plan;
+  dst.plan={d:int(p.d,100000),task:bool(p.task),story:bool(p.story),lesson:bool(p.lesson)};
+ }
+ dst.walkDays=unique(list(data.walkDays??[],50000,n=>int(n,100000)));
+ if(data.walk){
+  const w=data.walk,r=int(w.r,walkRoutes.length-1);
+  const done=unique(list(w.done,3,n=>flag(n,walkRoutes[r])));
+  if(done.some(n=>!dst.stamps.includes(xIds[n])))bad();
+  dst.walk={d:int(w.d,100000),r,done};
+  if(dst.walkDays.includes(w.d)!==(done.length===3))bad();
+ }
  for(const [d,n] of Object.entries(data.daily)){
   if(!/^\d{1,6}$/.test(d))bad();
   dst.daily[d]=int(n);
@@ -60,7 +73,7 @@ dst.stamps=unique(list(data.stamps??[],100,v=>flag(v,xIds)));
  return dst;
 }
 function downloadBackup(){
- const pack={app:'Lingoverse',version:4,state:s};
+ const pack={app:'Lingoverse',version:5,state:s};
  const url=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}));
  const link=document.createElement('a');
  link.href=url;link.download='Lingoverse-ilerlemem.json';document.body.append(link);link.click();link.remove();
@@ -73,7 +86,7 @@ document.addEventListener('change',async e=>{
   if(file.size>2000000)throw Error();
   const data=JSON.parse(await file.text());
   if(!$('modal').open||$('loadProgress')!==field)return;
-  if(data.app!=='Lingoverse'||data.version!==4)throw Error();
+  if(data.app!=='Lingoverse'||![4,5].includes(data.version))throw Error();
   importCandidate=backupState(data.state);
   const n=importCandidate;
   openModal('İlerleme yüklensin mi?',`<p>${escapeHtml(n.nick||'Gezgin')} · ${n.units.reduce((t,v)=>t+v.max*10,0)} XP · ${n.city.ends.flat().length} anı</p><p>Bu tarayıcıdaki mevcut ilerlemenin ve oda düzeninin yerini dosyadaki kayıt alacak.</p><button class="primary wide" data-action="importNow">Yedeği kullan</button><button class="secondary wide" data-action="close">Vazgeç</button>`);
@@ -84,7 +97,7 @@ document.addEventListener('change',async e=>{
 });
 function finishBackup(){
  if(!importCandidate)return;
- s=importCandidate;importCandidate=null;
+ s=importCandidate;importCandidate=null;resetWalk();
  pinned=s.active;freq=883;previewTime=-1;wordSearch='';filter='all';favOnly=false;expanded=false;moving=null;roomTab='owned';
  setStep();jumpTo('city');toast('İlerlemen yüklendi.');
 }

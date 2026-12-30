@@ -35,16 +35,18 @@ function say(k,rate=s.speed){
   stopAudio();
   if(lessonListen){showTr=true;unit().usedText=true;render()}
   if(mystery){tapeText=true;render()}
+  if(view==='explore'&&xRound&&xQ(xRound.n)===k){xRound.show=true;render()}
   if(view==='mission'&&task){task.show=true;render()}
   if(quiz?.kind==='listen'&&!quiz.guess){quiz.reveal=true;askQuiz()}
   toast(song?'Parça açılamadı.':'Kayıt açılamadı. Metinle devam edebilirsin.');
  };
- player.src=iskeleClips[k] || (song||/^(emma|jack|arthur)\d$/.test(k)?'city/':'assets/')+k+'.mp3';player.playbackRate=k==='fragman'||song?1:rate;player.preservesPitch=true;
+ player.src=iskeleClips[k] || (song||/^(emma|jack|arthur)\d$|^walk[QA]\d{1,2}$/.test(k)?'city/':'assets/')+k+'.mp3';player.playbackRate=k==='fragman'||song?1:rate;player.preservesPitch=true;
  player.onended=()=>{if(seq===serial){playing='';syncSound()}};
  player.onerror=fail;playing=k;syncSound();
  player.play().then(()=>{
   if(seq!==serial)return;
   if(lessonListen)heard=true;
+  if(view==='explore'&&xRound&&xQ(xRound.n)===k)xRound.heard=true;
   if(mystery)tapeHeard=true;
   if(quiz)quiz.played=true;
   const frame=()=>{

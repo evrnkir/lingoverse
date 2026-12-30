@@ -214,12 +214,16 @@ function words(){
  <div class="filters"><div>${[['all','Tümü',Object.keys(phrases).length],['favs','Kayıtlı',s.words.length],['voiced','Sesli',recordingsList.length]].map(([k,label,n])=>`<button data-action="${k}" aria-pressed="${filter===k}">${label} (${n})</button>`).join('')}</div><label>${icon('search',19)}<input type="search" aria-label="İfade ara" id="search" value="${escapeHtml(wordSearch)}" placeholder="İfade ara"></label></div>
  <div id="entryList">${entries()}</div>`;
 }
-function go(page){stopAudio();view=page;render(true)}
+function go(page){
+ if(view==='world'&&page!=='world'){wKeys.clear();wPath=[];cancelAnimationFrame(wFrame);wFrame=0}
+ if(page!=='encounter')wFromMap=false;
+ stopAudio();view=page;render(true);
+}
 function render(jump=false,focus=''){
  document.documentElement.classList.toggle('calm',!s.motion);
  $('app').className=['home','city'].includes(view)?'':'wrap sub';$('announce').textContent='';topBar();
  $('app').innerHTML=({city,encounter,mission,room,home,practicePage,words,stats,lesson,tape:tapePage,radio:radioPage,explore:explorePage,world:worldPage}[view])();
- document.title=({city:'Yaşayan İstanbul',encounter:cast[friend].title,mission:'Günlük görev',room:'Odam',home:'Kayıp Frekans',lesson:route().name,tape:'Kaset '+pad(s.active+1),radio:'Kayıp yayın',practicePage:'Pratik',words:'Defterim',stats:'İlerlemem',explore:'Keşfet',world:'Açık dünya'}[view])+' · Lingoverse';
+ document.title=({city:'Yaşayan İstanbul',encounter:cast[friend].title,mission:'Günlük görev',room:'Odam',home:'Kayıp Frekans',lesson:route().name,tape:'Kaset '+pad(s.active+1),radio:'Kayıp yayın',practicePage:'Pratik',words:'Defterim',stats:'İlerlemem',explore:'Keşfet',world:'İstanbul haritası'}[view])+' · Lingoverse';
  if(jump)window.scrollTo(0,0);
  if(focus)$(focus)?.focus({preventScroll:true});
  syncSound();save();

@@ -1,0 +1,264 @@
+/* İstanbul haritası */
+.atlasLaunch{background:#061724bb;backdrop-filter:blur(8px);border-color:#fffc}
+.atlasHead{gap:20px;padding:clamp(23px,3.4vw,45px) 0 25px}
+.atlasHead h1{font-size:clamp(2.4rem,3.5vw,3.3rem);letter-spacing:-.05em}
+.atlasHead em{font-weight:400;color:#ffcca4}
+.atlasTabs,.xTabs,.wInstructions,.wInstructions span,.ticketCover .kicker,.ticketRow,.ticketFoot,.walkSpeech b,.walkProgress,.walkProgress span,.walkWon,.bridgeOpen,.walkHint{display:flex;align-items:center}
+.atlasTabs{padding:4px;gap:4px;background:#101f2d;border:1px solid var(--line);border-radius:15px}
+.atlasTabs button{color:#b6c6d1;min-height:39px;border-radius:10px;padding:8px 15px;gap:8px;font-size:.94rem}
+.atlasTabs button[aria-pressed=true]{background:#f98b59;color:#161c23}
+.atlasTabs button span{font-variant-numeric:tabular-nums;font-size:.8rem;opacity:.88}
+.atlasLayout{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) clamp(272px,24vw,324px);align-items:start}
+.wLeft,.wShell,.walkDuo>*{min-width:0}
+.wShell{overflow:hidden;box-shadow:0 12px 32px #0002}
+.wFrame{position:relative;isolation:isolate}
+#wScroll{overflow:auto;scrollbar-width:none;border-radius:16px 16px 0 0}
+#wScroll::-webkit-scrollbar{display:none}
+#wScroll:focus-visible{outline-offset:-3px}
+.wMap{position:relative;width:calc(max(100%,682px) * var(--zoom));aspect-ratio:1.5;cursor:crosshair;user-select:none;-webkit-user-select:none;background:#164355}
+.wArt,#wTrail{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+#wTrail{fill:none;stroke:#fff9da;stroke-width:6px;stroke-linecap:round;stroke-dasharray:5 18;filter:drop-shadow(0 1px 2px #18111c)}
+.wPin{width:44px;height:44px;margin:-22px 0 0 -22px;position:absolute;display:grid;place-items:center;gap:0;z-index:2;isolation:isolate}
+.wPin span,.ribbonIcon,.ticketRow span,.walkWon .reward,.wTools button{display:grid;place-items:center}
+.wPin span{background:#fff1d4;color:#503327;border-radius:50%;width:34px;height:34px;border:2px solid #fffaf2;box-shadow:0 2px 4px #09121dc2,0 0 0 3px #3029146b;transition:transform .16s}
+.wPin b,.bridgeLock{background:#0a1b2df7;color:#fff4df;line-height:1;border:1px solid #fff4d840;padding:5px 9px;box-shadow:0 3px 8px #14101042;font-size:.77rem;letter-spacing:.01em;border-radius:20px;position:absolute;white-space:nowrap}
+.wPin b{top:calc(50% + 18px);left:50%;transform:translateX(-50%)}
+.wPin.wPerson span{width:41px;height:41px;border-color:#ffcb85;overflow:hidden;background:#eea957}
+.wPerson img{width:100%;height:100%;object-fit:cover;object-position:50% 9%}
+.wPin.wPerson b{color:#ffcd9d;top:calc(50% + 21px)}
+.wPin.wSeen:not(.wPerson) span{background:#8ce8c8;color:#10463b}
+.wPin.closed:not(.wPerson) span{background:#2b4050;color:#f6f3eb;border-color:#eee6d5}
+.wPin.closed:not(:hover):not(:focus-visible){filter:saturate(.55)}
+.wPin[aria-pressed=true] b{background:#ff8e59;color:#211d18;border-color:#ffcb8f}
+.wPin[aria-pressed=true] span{color:#301808;border-color:#fff9e0;background:var(--orange);box-shadow:0 0 0 4px #f47e48,0 3px 10px #0009}
+.wPin:hover,.wPin[aria-pressed=true],.wPin:focus-visible{z-index:5}
+.wPin:hover span,.wPin:focus-visible span{transform:translateY(-4px)}
+.bridgeLock{transform:translate(-50%,-50%);gap:6px;min-height:29px;background:#132639fa;color:#ffdc94;border-color:#ffdc94;z-index:2}
+.bridgeLock:not(:disabled):active{transform:translate(-50%,-50%) scale(.98)}
+#wYou{position:absolute;pointer-events:none;border-radius:50%;height:52px;width:52px;transform:translate(-50%,-50%);border:2px solid #ff9f61;box-shadow:0 0 0 5px #ff803287;animation:walkPulse 2s infinite;z-index:1}
+#wYou.away{width:24px;height:24px;z-index:7;background:#ff7136;border:3px solid white;box-shadow:0 2px 8px #183552}
+@keyframes walkPulse{50%{box-shadow:0 0 0 11px #ff85324d}}
+.wTools{position:absolute;right:13px;bottom:13px;display:grid;z-index:10;overflow:hidden;border-radius:12px;background:#081b2ded;color:var(--ink);border:1px solid #ffffff5e;box-shadow:0 3px 12px #1116}
+.wTools span{display:none}
+.wTools button{width:39px;height:38px;font-size:1.35rem;line-height:1}
+.wTools button+button{border-top:1px solid #ffffff38}
+.wTools button:focus-visible{outline-offset:-3px}
+.wTools button:hover{background:#1c3546;color:var(--orange)}
+#wAct{display:flex;align-items:center;min-height:87px;gap:14px;padding:16px 20px;background:#132435}
+#wAct b{font-size:1.16rem}
+#wAct p{font-size:.9rem;line-height:1.35}
+#wAct .primary{margin-left:auto;flex:none;padding:11px 19px;min-height:46px;font-size:.96rem}
+.ribbonIcon{width:44px;height:44px;border:1px solid #e88d5c5e;color:#ffab7d;background:#ff91551a;border-radius:50%;flex:none}
+.wInstructions{justify-content:space-between;gap:9px;margin-top:10px;color:var(--dim);font-size:.88rem}
+.wInstructions span,.wInstructions .link{gap:7px;font-size:inherit}
+.wInstructions span svg{color:#ffba85}
+.wInstructions button{white-space:nowrap}
+.wTicket{display:flex;flex-direction:column;overflow:hidden}
+.ticketCover{isolation:isolate;display:flex;align-items:flex-end;position:relative;min-height:clamp(122px,12.8vw,175px);padding:20px 22px 14px}
+.ticketCover img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;z-index:-2;transition:transform .38s}
+.ticketCover img{object-position:50% 36%}
+.ticketCover:after,.passCard:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(176deg,#0a192009 10%,#071523a3 47%,#111f2d 97%)}
+.ticketCover .kicker{gap:7px;color:#ffcfab;font-size:.75rem;margin-bottom:6px}
+.ticketCover h2{font-size:2.05rem}
+.ticketBody{padding:6px 22px 18px;flex:1;display:flex;flex-direction:column}
+.ticketBody>.between{font-size:.865rem;color:var(--dim)}
+.ticketBody>.between span{font-weight:700;color:var(--ink)}
+.ticketMeter{display:flex;gap:5px;margin:11px 0 14px}
+.ticketMeter i{flex:1;height:5px;border-radius:7px;background:#2f4151}
+.ticketMeter .full{background:var(--mint)}
+.ticketSteps{display:grid;grid-template-rows:repeat(3,1fr);flex:1}
+.ticketRow{min-height:clamp(65px,5.7vw,79px);gap:13px;position:relative;text-align:left;justify-content:flex-start;line-height:1.19}
+.ticketRow span{width:34px;height:34px;border-radius:50%;background:#1a2b3c;color:#c7d5e1;border:1px solid #364959;font-size:.79rem;flex:none}
+.ticketRow:not(:last-child):before{content:'';height:calc(100% - 40px);border-left:2px dotted #526372;position:absolute;top:calc(50% + 20px);left:16px}
+.ticketRow.up span{background:#ff91551a;color:#ffab7d;border-color:#ed965e}
+.ticketRow.over span{color:var(--mint);background:#163539;border-color:#407671}
+.ticketRow small{display:block;font-weight:400;font-size:.84rem;margin-top:6px;color:#a7bac8}
+.ticketRow>svg{margin-left:auto;color:#9aaebc}
+.ticketRow:hover,.ticketRow:hover>svg{color:#ffa47b}
+.ticketFoot{border-top:1px dashed #465563;position:relative;padding:18px 20px;gap:11px;font-size:.84rem;color:var(--dim)}
+.ticketFoot .money{color:#ffd37d;white-space:nowrap;font-weight:700;font-size:.97rem}
+.ticketFoot:before,.ticketFoot:after{content:"";position:absolute;height:16px;width:16px;top:-9px;border-radius:50%;left:-10px;background:var(--bg);border:1px solid var(--line)}
+.ticketFoot:after{left:auto;right:-10px}
+.placeList{margin-top:12px;border-top:1px solid var(--line);padding-top:16px}
+.placeList summary,.walkFact summary{cursor:pointer;font-weight:700;min-height:35px;color:#ffbc8b}
+.xTabs{flex-wrap:wrap;gap:8px}
+.xTabs button{padding:9px 12px;min-height:41px;border:1px solid var(--line);border-radius:11px;font-size:.89rem;gap:6px}
+.xTabs button[aria-pressed=true]{color:#ffb78c;background:#ff8b521a;border-color:#cf7f55}
+.xTabs button:hover,.passCard:hover{border-color:#ff9c67}
+.passportIntro{display:flex;align-items:center;gap:18px;justify-content:space-between;margin:4px 0 24px;flex-wrap:wrap}
+.passportIntro b{font-size:1.1rem}
+.passportIntro p{font-size:.93rem;margin-top:3px}
+.passGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.passCard{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:6px;align-items:flex-start;justify-content:flex-end;min-height:200px;text-align:left;padding:18px}
+.passCard:after{background:linear-gradient(160deg,#0d192425 10%,#06142125 20%,#071727b8 54%,#081625 94%)}
+.passCard:hover .postArt{transform:scale(1.04)}
+.passCard b{font:1.56rem/1.14 var(--serif);letter-spacing:-.03em}
+.passLabel{font-size:.79rem;color:#ffd4a8}
+.passFoot{display:flex;align-items:center;gap:6px;font-size:.87rem;color:#e4e8eb;margin-top:6px}
+.passFoot.inked{color:var(--mint)}
+.postArt{position:relative;display:block;overflow:hidden}
+.postArt img{position:absolute;object-fit:cover;width:100%;height:100%;inset:0;transform:scale(3.04);transform-origin:var(--x) var(--y)}
+.postArt:not(.districtArt) img{object-position:calc(16.667% + var(--x)*.66667) calc(16.667% + var(--y)*.66667)}
+.districtArt img{object-position:var(--x) var(--y);transform:translate(calc(50% - var(--x)),calc(50% - var(--y))) scale(2.65)}
+.passCard .postArt{position:absolute;inset:0;transition:transform .28s;z-index:-2}
+.passStamp{position:absolute;right:12px;top:13px;display:grid;place-items:center;border-radius:50%;width:42px;height:42px;color:#94f8d5;background:#113434eb;border:3px double #80d9b5;box-shadow:0 2px 7px #0813208c;transform:rotate(14deg)}
+.walkGame{scroll-margin:22px}
+.listenGuide{font-size:.89rem;margin-top:6px}
+@media(max-width:590px){.passStamp{width:34px;height:34px;right:9px;top:9px}.passStamp svg{width:18px}}
+
+/* Diyaloglar */
+.tripHead,.walkDuo{max-width:1000px;margin:auto}
+.tripHead h1{font-size:2.6rem;margin-top:5px}
+.tripHead .circle{border:1px solid #456}
+.walkDuo{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:22px;align-items:start}
+.walkPost{overflow:hidden}
+.walkPost>.postArt{display:block;width:100%;aspect-ratio:1.38;object-fit:cover}
+.walkFact{padding:21px 23px 12px}
+.walkFact p{color:#d0dde6;font-size:.98rem;line-height:1.58}
+.walkFact details{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}
+.walkFact summary{font-size:.94rem}
+.walkFact .choices{margin-top:12px}
+.walkFact .choice{padding:9px 14px;font-size:.94rem}
+.walkFact small{display:block;margin-top:10px}
+.walkGame{padding:clamp(19px,2.1vw,29px)}
+.walkProgress{gap:7px;margin-bottom:21px}
+.walkProgress span{flex:1;color:#9cb3c3;border-top:4px solid #354859;gap:6px;padding-top:9px;font-weight:700;font-size:.82rem}
+.walkProgress .lit{color:#ffab7c;border-color:#ff905f}
+.walkSpeech{margin:0 0 20px;padding:16px 18px;background:#0c1b29;border-radius:13px;border:1px solid #283b4e}
+.walkSpeech b{color:#ffa579;gap:7px;font-size:.88rem}
+.walkSpeech .link{font-size:.83rem;min-height:30px}
+.walkSpeech .between{gap:4px;flex-wrap:wrap}
+.walkSpeech h3{font:1.7rem/1.15 var(--serif);letter-spacing:-.03em;margin:10px 0 6px}
+.walkSpeech .soundStrip{gap:11px;margin:14px 0 0;padding-bottom:0;border:0}
+.walkSpeech .wave{margin:0;border:none;gap:12px;padding:0;background:none;min-height:42px}
+.walkSpeech .wave>span:first-child{width:39px;height:39px}
+.walkSpeech .wave:hover>span:first-child{filter:brightness(1.14)}
+.walkGame h2{font:700 1.34rem/1.3 DM,sans-serif;letter-spacing:-.02em;outline:none}
+.walkGame .walkPrompt{margin-top:4px;color:#d0dde6}
+.walkGame .choice,.walkGame .word{font-size:1rem}
+.walkGame .choices{margin-top:14px;gap:10px}
+.walkGame .choice{min-height:55px}
+.walkLine{gap:6px;min-height:67px}
+.walkLine .blank{display:grid;place-items:center;width:36px;height:39px;border-radius:9px;font-size:.84rem;color:#8ea2b3;border:1px dashed #486073}
+.walkLine .blank.now{border-color:#ffb88d;color:#ffc19a}
+.walkLine .word{background:#234438;border-color:#427664;color:#a4ebd7;gap:6px;min-height:39px}
+.walkGame .word{padding:7px 11px}
+.walkGame .word.wrong{background:#3b2428;color:#ffb6af;border-color:#e77570}
+.walkGame .word:focus:not(:focus-visible){outline:none}
+.walkHint,.bridgeOpen{gap:10px;padding:12px 15px;border-radius:12px;background:#1a2c3b;color:#dce7ed;line-height:1.45;font-size:.92rem;margin:15px 0 0}
+.walkHint b{display:block;color:#ffb58f;margin-top:5px}
+.walkHint .circle{flex:none}
+.walkWon{margin:0 0 17px;gap:13px}
+.walkWon .reward{height:50px;width:50px;border-radius:50%;border:1px solid #71d9bb99;color:var(--mint);background:#10352f;flex:none;transform:rotate(-10deg)}
+.walkWon p{color:var(--mint);font-weight:700;margin-top:3px}
+.bridgeOpen{margin:0 0 14px;background:#1a3737;color:#abf4e0}
+.walkTip{color:#ced9e2;font-size:.985rem}
+.rehearsal{color:#ffac81;margin:12px 0 19px}
+.walkActions{border-top:1px solid var(--line);padding-top:20px}
+.walkActions button{min-height:45px;padding:10px 16px;font-size:.96rem}
+@media(min-width:1100px){.wTicket{min-height:calc(min(88vw,1190px)*.6667 - clamp(272px,24vw,324px)*.6667 + 72px)}}
+@media(max-width:1080px){
+ .atlasLayout{gap:15px}
+ .passGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ticketBody{padding:8px 16px 13px}.ticketFoot{padding:17px 15px;font-size:.81rem}
+ .ticketCover{min-height:141px;padding:17px 16px}
+ .walkDuo{grid-template-columns:minmax(0,.71fr) minmax(0,1fr)}
+}
+@media(max-width:960px){
+ .atlasLayout{grid-template-columns:1fr}
+ .wTicket{display:grid;grid-template-columns:minmax(190px,34%) 1fr}
+ .ticketBody{grid-row:1/3;grid-column:2;padding:16px 22px}
+ .ticketMeter{margin-bottom:8px}
+ .ticketCover{padding:14px}
+ .ticketRow{min-height:61px}
+ .ticketFoot{font-size:.79rem;gap:6px}
+ .ticketFoot:before,.ticketFoot:after{display:none}
+ .walkDuo{gap:16px;grid-template-columns:minmax(0,.68fr) minmax(0,1fr)}
+ .walkFact{padding:15px}
+}
+@media(max-width:790px){
+ .walkDuo{grid-template-columns:minmax(0,1fr)}
+ .walkPost{order:2;display:grid;grid-template-columns:32% 1fr}
+ .walkPost>.postArt{height:100%;max-height:260px;aspect-ratio:auto;object-fit:cover}
+ .walkFact{min-width:0;padding:14px}
+ .walkFact p{font-size:.92rem}
+ .walkFact details{padding-top:10px;margin-top:12px}
+ .walkFact summary{min-height:28px;font-size:.85rem}
+ .passGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .atlasHead{flex-wrap:wrap;gap:14px;padding:22px 0 18px}
+ .atlasHead h1{font-size:2.2rem}
+ .atlasTabs button{padding:8px 10px;font-size:.89rem}
+ .wTicket{grid-template-columns:38% minmax(0,1fr)}
+ .ticketFoot{padding:12px}
+ #wScroll{max-height:425px}
+ .ticketCover h2{font-size:1.68rem}
+ .ticketRow{gap:9px}
+ .ticketBody{padding:14px}
+ #wAct{padding:12px;min-height:76px;gap:11px}
+ #wAct .primary{font-size:.89rem;min-height:43px;padding:10px 14px}
+ .wInstructions,.wInstructions .link{font-size:.83rem}
+}
+@media(max-width:590px){
+ .atlasHead{gap:13px}
+ .atlasHead h1{font-size:2.08rem}
+ .atlasTabs{width:100%}
+ .atlasTabs button{flex:1;min-height:36px;white-space:nowrap}
+ .wMap{width:calc(750px * var(--zoom))}
+ #wScroll{max-height:clamp(289px,40svh,396px)}
+ .wTools{position:static;display:flex;align-items:center;justify-content:flex-end;border:0;border-radius:0;box-shadow:none;background:#0c1b29;border-bottom:1px solid var(--line)}
+ .wTools span{margin-right:auto;display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--dim);padding-left:12px}
+ .wTools button{width:40px;height:38px;border-left:1px solid var(--line)}
+ .wTools button+button{border-top:none}
+ #wAct b{font-size:1rem;line-height:1.2}
+ #wAct .ribbonIcon{display:none}
+ #wAct p{font-size:.8rem;margin-top:3px}
+ #wAct .primary{padding:10px;gap:5px;font-size:.85rem}
+ .wInstructions span,.wInstructions .link{gap:4px;font-size:.8rem}
+ .wInstructions{margin-top:5px}
+ .wTicket{display:flex}
+ .ticketCover{min-height:111px;padding:14px 19px 10px}
+ .ticketCover h2{font-size:1.86rem}
+ .ticketCover img{object-position:60% 46%}
+ .ticketBody{padding:10px 19px}
+ .ticketFoot{gap:10px;font-size:.89rem;padding:15px 19px}
+ .passGrid{gap:10px}
+ .passCard{padding:11px;min-height:163px;gap:5px}
+ .passLabel,.passFoot{font-size:.73rem}
+ .passFoot{gap:4px}
+ .passCard b{font-size:1.23rem;overflow-wrap:anywhere}
+ .passportIntro{gap:11px;margin-bottom:16px}
+ .passportIntro b{display:none}
+ .passportIntro p{font-size:.89rem}
+ .xTabs{gap:5px}
+ .xTabs button{min-height:36px;padding:7px 9px;font-size:.85rem}
+ .passportIntro .xTabs button svg{display:none}
+ .walkGame{padding:16px}
+ .walkProgress{margin-bottom:16px}
+ .walkProgress span{font-size:.78rem;padding-top:7px}
+ .walkSpeech{padding:10px 12px 13px;margin-bottom:16px}
+ .walkSpeech b,.walkSpeech .link{font-size:.8rem;gap:4px}
+ .walkSpeech h3{font-size:1.37rem}
+ .walkSpeech .soundStrip{gap:7px;margin-top:8px}
+ .walkSpeech .wave{gap:7px}
+ .walkSpeech .wave small{display:none}
+ .walkSpeech .circle{width:32px;height:32px}
+ .walkGame h2{font-size:1.2rem}
+ .walkGame .choice{gap:11px;padding:10px 12px;min-height:51px}
+ .walkGame .word,.walkGame .choice,.walkPrompt{font-size:.94rem}
+ .walkActions button{padding:10px 12px;font-size:.86rem}
+ .walkPost{display:block}
+ .walkPost>.postArt{height:130px}
+ .tripHead h1{font-size:1.91rem}
+ .walkFact details{margin-top:10px}
+ .walkGame .bank{margin-top:13px;gap:7px}
+ .walkGame .line .word{font-size:.91rem;padding:7px 9px}
+ .top nav{gap:4px}.top nav button{font-size:clamp(.74rem,3.5vw,.86rem)}
+}
+@media(max-width:390px){
+ .wInstructions svg,.xTabs button svg,.walkSpeech .link svg{display:none}
+ .wInstructions span,.wInstructions .link{font-size:.765rem}
+ #wAct .primary{font-size:.8rem;padding:10px 8px}
+ .xTabs button{padding-inline:7px;font-size:.78rem}
+ .passCard{padding:9px}.passCard b{font-size:1.1rem}.passFoot{font-size:.71rem}
+ .walkProgress span{font-size:.71rem}
+}

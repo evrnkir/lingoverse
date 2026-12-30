@@ -41,7 +41,7 @@ function fresh(i){
  return {pos:0,max:0,solved:false,errors:0,firstTry:0,completions:0,lastScore:0,usedText:false,lastUsedText:false,order:shuffle(routes[i].steps[3].options)[0]};
 }
 function initial(){
- return {city:freshCity(),found:[],onAir:false,units:routes.map((_,i)=>fresh(i)),active:0,nick:'',goal:5,days:[],daily:{},words:[],review:{},difficult:[],effects:true,motion:true,auto:true,speed:1,planDays:[],introSeen:false,plan:null,stamps:[]};
+ return {city:freshCity(),found:[],onAir:false,units:routes.map((_,i)=>fresh(i)),active:0,nick:'',goal:5,days:[],daily:{},words:[],review:{},difficult:[],effects:true,motion:true,auto:true,speed:1,planDays:[],introSeen:false,plan:null,stamps:[],walk:null,walkDays:[]};
 }
 function restore(){
  const blank=initial();
@@ -240,7 +240,11 @@ function nextQuestion(){
  if(q.kind==='build')q.tiles=wordSet(stepOf(entry));
  else{
   const pool=Object.keys(phrases).filter(k=>k!==entry&&!( ['hello','hi'].includes(entry)&&['hello','hi'].includes(k)));
-  const related=pool.filter(k=>recordings.has(k)===recordings.has(entry));
+  const unique=new Set([phrases[entry][1]]);
+  const related=pool.filter(k=>{
+   if(recordings.has(k)!==recordings.has(entry)||unique.has(phrases[k][1]))return false;
+   unique.add(phrases[k][1]);return true;
+  });
   q.opts=shuffle([entry,...shuffle(related).slice(0,2)]);
  }
  askQuiz();
@@ -299,7 +303,7 @@ function handle(action,k){
  case 'loadBackup':$('loadProgress').click();break;
  case 'importNow':finishBackup();break;
  case 'confirm':openModal('İlerleme sıfırlansın mı?',`<p>Bu tarayıcıdaki profil, puanlar, anılar, oda, jetonlar, kayıtlı kelimeler ve tekrar geçmişi silinecek.</p><div class="rowbuttons"><button class="secondary" data-action="close">Vazgeç</button><button class="danger" data-action="reset">Sıfırla</button></div>`);break;
- case 'reset':$('modal').close();s=initial();favOnly=false;filter='all';wordSearch='';freq=883;expanded=false;setStep();previewTime=-1;roomTab='owned';moving=null;go('city');maybeIntro();break;
+ case 'reset':$('modal').close();s=initial();resetWalk();favOnly=false;filter='all';wordSearch='';freq=883;expanded=false;setStep();previewTime=-1;roomTab='owned';moving=null;go('city');maybeIntro();break;
  case 'fav':s.words=s.words.includes(k)?s.words.filter(a=>a!==k):[...s.words,k];render();toast(s.words.includes(k)?'İfade kaydedildi.':'İfade kayıtlardan çıkarıldı.');break;
  case 'voiced':case 'favs':case 'all':filter=action;wordSearch='';favOnly=action==='favs';render();break;
  case 'practice':startQuiz(k);break;
@@ -311,8 +315,10 @@ function handle(action,k){
  case 'planTask':planTask();break;
  case 'planStory':planStory();break;
  case 'planLesson':planLesson();break;
- case 'explore':case 'xtab':case 'xopen':case 'xpick':case 'xspeak':exploreAction(action,k);break;
- case 'world':case 'wgo':case 'wjump':worldAction(action,k);break;
+ case 'explore':case 'passport':case 'xtab':case 'xopen':case 'xpick':case 'xnext':
+ case 'xhint':case 'xshow':case 'xword':case 'xundo':case 'xfact':exploreAction(action,k);break;
+ case 'world':case 'wgo':case 'wplace':case 'wvisit':case 'wzoom':
+ case 'wlocate':case 'bridge':worldAction(action,k);break;
  default:moreActions(action,k,i);
  }
 }

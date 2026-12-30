@@ -1,51 +1,44 @@
-# Lingoverse v0.7 · Yaşayan İstanbul
+# Lingoverse v0.8 · Yaşayan İstanbul
 
-İstanbul sokaklarında geçen kısa hikâyelerle başlangıç düzeyinde İngilizce çalış. Kadıköy’de Emma’ya yardım et, Galata’da Jack’in şarkısını seç veya Beyoğlu’nda Arthur’un sahafına uğra. Kişisel seçimlerin hikâyenin sonunu değiştirir. Dinleme sorularında bir kelimeyi kaçırırsan ipucuna bakıp yeniden deneyebilirsin.
+Lingoverse, İstanbul’da geçen hikâyeler ve kısa konuşmalarla başlangıç düzeyinde İngilizce çalışabileceğin bir web uygulaması.
 
-## Bilgisayarında dene
+## İlk tur
 
-ZIP’i bir klasöre çıkart ve `index.html` dosyasını aç. İlk açılışta bir karşılama penceresi çıkar; **İlk dersi başlat** düğmesine basman yeterli. Ek paket veya derleme gerekmiyor. Mikrofonla ses provası için siteyi HTTPS üzerinden aç ve tarayıcıda mikrofon izni ver. Mikrofon isteğe bağlıdır.
+1. Arşivi çıkart ve `index.html` dosyasını tarayıcında aç. Ek kurulum gerekmez.
+2. İngilizceye yeni başlıyorsan **İlk dersi başlat** seçeneğini kullan. Haritaya gitmek için **Önce şehri gezeyim** ve ardından **Keşfet** düğmesine bas.
+3. **Günün rotası** listesinden bir durak seç. Kaydı dinle, Türkçe karşılığını bul ve İngilizce cevabı kur. Gerektiğinde **Metni göster**, **İpucu** veya yavaş dinlemeyi kullan.
+4. Kendi sesini örnekle karşılaştırmak için **Ses provası yap** düğmesine bas. Tarayıcın mikrofon izni isteyebilir. Kayıt en fazla sekiz saniye sürer, cihazında kalır ve pencereyi kapattığında silinir. Mikrofon olmadan da bütün görevleri bitirebilirsin.
 
-## GitHub Pages ile yayımla
+## v0.8 ile gelenler
 
-1. ZIP’i çıkart. `index.html` dosyasının göründüğü klasörü aç.
-2. GitHub’da projen için bir depo oluştur veya mevcut site deponu aç. Herkesin görebileceği bir depo seçersen kaynak dosyaları da herkese açık olur.
-3. Depoda **Add file → Upload files** yolunu izle. Boş depoda **uploading an existing file** bağlantısını kullanabilirsin.
-4. `index.html` ile aynı düzeydeki tüm dosyaları, `assets` ve `city` klasörleriyle birlikte seçip yükleme alanına sürükle. Üst klasörü dışarıda bırak. ZIP dosyasının kendisini yükleme.
-5. **Commit changes** ile değişiklikleri kaydet. Deponun ilk ekranında `index.html`, `assets` ve `city` yan yana görünmeli.
-6. **Settings → Pages** sayfasında **Source** alanından **Deploy from a branch** seç. Dosyaları yüklediğin dalı (genellikle `main`) ve `/ (root)` klasörünü seçip **Save** düğmesine bas.
-7. Yayın tamamlandığında **Settings → Pages** bölümündeki site adresini aç. Bir hikâye başlat ve bir repliği dinle.
+- **Harita** üzerinde 12 konuşma durağı ile Emma, Jack ve Arthur var. Bir işaret seç, ardından haritanın altındaki düğmeye dokun. Serbestçe yürümek için karaya tıkla veya yön tuşlarını kullan. Telefonda haritayı parmağınla kaydırabilirsin.
+- **Pasaport** bölümünde semt, mutfak, tarih ve müzik konulu 12 konuşma var. Her konuşmayı ilk kez bitirdiğinde bir damga ve 5 Lingocoin kazanırsın. İki farklı damga köprüyü açar. Pasaporttan istediğin konuşmayı doğrudan seçebilirsin.
+- **Günün rotası** üzerinde üç konuşmayı da tamamladığında 10 Lingocoin daha kazanırsın. Daha önce damgaladığın duraklar günlük rotada tekrar karşına çıkabilir.
+- **Defterim** bölümüne yeni replikler ekleyebilir, zorlandığın ifadeleri **Pratik** bölümünde çalışabilirsin. Konuşma kartlarındaki İstanbul sorularını istersen ayrıca çözebilirsin.
+- Seslendirmeler ve çizimler yapay zekâyla üretildi. Harita temsili bir oyun alanıdır.
 
-Boş sayfa görürsen `index.html` dosyasının deponun ana dizininde olduğuna bak. Sesler veya resimler gelmezse iki klasörün adlarını ve içeriklerini kontrol et. Yollar göreli olduğu için site bir proje alt dizininden de çalışır.
+## Şehirdeki diğer etkinlikler
 
-[GitHub dosya yükleme rehberi](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) · [GitHub Pages yayın ayarları](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+- **Dersler** bölümünde Kayıp Frekans’ın yedi bölümünü, 35 adımını ve yedi kaset bulmacasını tamamlayarak radyo finaline ulaş.
+- **Günün planı** için bir vakit görevini, bir sokak sahnesini ve bir ders adımını ya da Keşfet konuşmasını bitir. Bu üç adım için günde bir kez 10 Lingocoin alırsın.
+- **Şehir** cihaz saatine göre değişir. Saat düğmesinden beş farklı vakitteki görevleri deneyebilirsin.
+- **Sokak hikâyeleri** üç karakterle 18 ayrı sona ulaşır. Keşfettiğin sonları **Anılarım** bölümünde görebilirsin.
+- **Odam** bölümünde altı eşyayı masaya yerleştirebilir, taşıyabilir ve her birinden farklı bir etkinlik açabilirsin. Lingocoin yalnızca uygulama içinde kullanılır.
 
-## İlerlemeni yeni adrese taşı
+## İlerlemeni koru
 
-Kayıtların kullandığın tarayıcıda ve site adresinde saklanır. Sunucuda hesap veya cihazlar arası otomatik eşitleme yoktur.
+Kayıtların kullandığın tarayıcı ve site adresine bağlıdır. Bir sunucuya gönderilmez. Aynı adreste v0.7 kayıtları otomatik olarak açılır. v0.8, v0.4 ile v0.7 arasındaki sürümlerin ilerleme yedeklerini de okuyabilir. Eski sürümler v0.8 yedeklerini okuyamaz.
 
-1. Daha önce çalıştığın adreste, aynı tarayıcıda uygulamayı aç. **Ayarlar → İlerlemeyi taşı → İndir** ile JSON yedeğini al.
-2. Yeni site adresinde **Ayarlar → Dosyadan yükle** bölümünden yedeği seç. Ekrandaki adı, XP’yi ve anı sayısını kontrol et.
-3. **Yedeği kullan** dediğinde yeni adresteki kayıtların yerini bu yedek alır. JSON dosyan kişiseldir. GitHub’a yükleme.
+1. Kayıtlı ilerlemenin olduğu adreste **Ayarlar → İlerlemeyi taşı → İndir** yoluyla JSON dosyanı al.
+2. Yeni adreste **Ayarlar → Dosyadan yükle** ile dosyayı seç. Ekrandaki adı, XP’yi ve anı sayısını kontrol et.
+3. **Yedeği kullan** seçeneği yeni adresteki kaydın yerini alır. Kişisel JSON dosyanı GitHub’a yükleme.
 
-## Bu sürümde
+## GitHub Pages
 
-- **Açık dünya** (prototip): haritada yürü, karakterlerle konuş, keşif kartlarını aç. Boğaz köprüsü 2 damgayla açılır.
-- **Keşfet** semt, mutfak, tarih ve müzik için 12 kısa kart sunar. Her doğru cevap bir damga ve 5 Lingocoin kazandırır.
-- **İlk kez giren biri** üç adımlık bir karşılama penceresi görür ve tek bir düğmeyle ilk derse geçer. Pencere yalnızca bir kez açılır. Dönüp tekrar okumak için **Nasıl oynanır?** bağlantısını kullan.
-- **Dersler** menüde, eskiden “Hikâye” olan sekmenin yeni adıdır. **Kayıp Frekans** yedi ders, 35 adım, yedi kaset bulmacası ve radyo finali içerir.
-- **Günün planı** her gün üç adımdan oluşur: bir vakit görevi, bir sokak sahnesi ve bir ders adımı. Üçünü de tamamlayan her gün 10 Lingocoin kazanır ve serin uzar.
-- **Bugün İstanbul’da** kartı her gün kısa bir İstanbul bilgisi ve ona bağlı bir İngilizce ifade gösterir.
-- **Şehir** cihaz saatine göre değişir. Saatin üzerine dokunarak beş farklı vakitteki üçer soruluk görevleri deneyebilirsin. Her görev günde bir kez ödül verir.
-- **Sokak hikâyeleri** üç karakterle 18 ayrı sona ulaşır. **Anılarım** bölümünde keşfettiğin sonları görebilirsin.
-- **Odam** bölümünde altı eşyayı masaya yerleştirebilir, taşıyabilir ve her birinden farklı bir etkinlik açabilirsin. Lingocoin yalnızca uygulama içinde kazanılıp harcanır.
-- **Pratik** ve **Defterim** ile dinleme, cümle kurma, ses provası ve kelime tekrarı yapabilirsin. Bazı ifadeler yalnızca yazılıdır.
-- v0.4 ilerlemeleri ve v0.4 yedek dosyaları olduğu gibi açılır.
+Arşivi açınca `index.html`, diğer JS ve CSS dosyaları, `assets/` ve `city/` aynı düzeyde olmalı. Klasör adlarını ve büyük küçük harfleri koru. Dosyaları yüklerken gerekirse önce iki klasörü ayrı ayrı, ardından kök dosyalarını yükle. ZIP dosyasını yüklemek siteyi kurmaz. Yayın kaynağı olarak bu dosyaların olduğu dalın kök dizinini seç.
 
-## Dosya düzeni
+[Dosya yükleme rehberi](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) · [GitHub Pages belgeleri](https://docs.github.com/en/pages)
 
-- `index.html`, JavaScript ve CSS dosyaları doğrudan çalışır. API anahtarı veya sunucu kurulumu gerekmez.
-- `assets/` ilk derslerin görsellerini, yazı tiplerini, lisanslarını ve seslerini içerir. 40 kısa MP3, tek seferde yüklemeyi kolaylaştırmak için `assets/dialogues.js` dosyasında saklanır.
-- `city/` şehir ve oda çizimlerini, karakter seslerini ve gitar parçalarını içerir.
-- `start.js` ve `start.css` karşılama penceresini, günlük planı ve günün notunu içerir.
-- Seslendirmeler ve çizimler yapay zekâ ile üretildi. Ses provası kaydı cihazında kalır ve prova penceresi kapanınca silinir.
+## Geliştirme
+
+`world.js` haritayı ve dolaşımı, `explore.js` konuşma adımlarını, `atlas.css` bu ekranların görünümünü yönetir. `walk-waves.js` yeni kayıtların dalga biçimlerini içerir. Ses dosyaları ve kartpostal çizimleri `city/` içindedir. `assets/` klasörü ders görsellerini, sesleri, yerel yazı tiplerini ve lisanslarını içerir. Uygulama API anahtarı veya derleme gerektirmez.
