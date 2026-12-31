@@ -74,6 +74,15 @@
 .mCounter .link{font-size:.89rem;color:var(--mint);min-height:38px}
 .mCounter small,#my-local{color:var(--dim)}
 #my-local:empty,#my-error:empty{display:none}
+.mDialog .mDestination{display:grid;grid-template-columns:1fr 1fr;margin:0;padding:4px;min-width:0;background:#0a1722;border:1px solid #35495a;border-radius:13px}
+.mDestination label{position:relative;display:grid;min-width:0;cursor:pointer}
+.mDestination input{position:absolute;opacity:0;width:1px;height:1px}
+.mDestination span{display:flex;justify-content:center;align-items:center;text-align:center;gap:6px;min-height:40px;color:var(--dim);border-radius:9px}
+.mDestination input:checked+span{background:#23404b;color:#97f2d5}
+.mDestination input:focus-visible+span{outline:3px solid var(--orange)}
+.mDestination:has(input:disabled){opacity:.6}
+#my-public details{margin-top:9px}
+@media(max-width:380px){.mDestination span{font-size:.82rem}.mDestination svg{display:none}}
 .mDialog .mAccept{display:flex;align-items:flex-start;gap:9px;font-weight:400}
 .mAccept input{width:18px;height:18px;flex:none;accent-color:var(--orange);margin:2px 0}
 .mDialog .mExplain,.mDialog details p,.mDialog #my-copied{color:#bfced8;font-size:.89rem;margin:0}

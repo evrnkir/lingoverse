@@ -1,13 +1,15 @@
-# Meydan’ı ortak kullanıma açma
+# Meydan’ın Supabase kurulumu
+
+Bu depoda yayımlanan sürüm Lingoverse’in ortak veritabanına bağlıdır. Kendi kopyanı kuruyorsan önce `meydan-config.js` içindeki `url` ve `key` değerlerini boşalt. Sonra kendi projenle devam et.
 
 **Bağlantı kurulmadan** dokuz resimli yazı, sesli sorular, Türkçe çeviriler, kaydedilenler, taslaklar ve arkadaşlar arasında gönderilebilen sohbet kartları çalışır. Bir kartın bağlantısı sadece o kartın takma adını, yazısını ve varsa okuma numarasını içerir. Arkadaşın yanıtı için yeni bir bağlantı gönderir. Bağlantıyı alan herkes okuyabilir ve başkasına iletebilir. Kopyalanmış bir bağlantıyı geri alamazsın.
 
-**Bağlantı kurulduğunda** Meydan’da herkese açık yazılar, okuma ve yazı başına ayrı sohbetler, beğeniler, bildirme ve silme işlemleri açılır. Taslaklar kendiliğinden yayımlanmaz. Okumak için hesap açılmaz. İlk paylaşım, beğeni veya bildirim için Supabase anonim oturum oluşturur.
+**Bağlantı kurulduğunda** Meydan’da herkese açık yazılar, okuma ve yazı başına ayrı sohbetler, beğeniler, bildirme ve silme işlemleri açılır. **Arkadaşa kart** ile yeni yazılarını ve kısa okuma yanıtlarını bağlantı olarak da paylaşabilirsin. Taslaklar kendiliğinden yayımlanmaz. Okumak için hesap açılmaz. İlk paylaşım, beğeni veya bildirim için Supabase anonim oturum oluşturur.
 
 ## Tek seferlik kurulum
 
 1. [Supabase panelinde](https://supabase.com/dashboard) Lingoverse için ayrılmış projeyi seç. Projede anonim girişe izin vermeden önce bu projeyi başka bir uygulamanın kullanmadığını doğrula.
-2. **Authentication** ayarlarında **Allow anonymous sign-ins** seçeneğini aç. Data API etkin ve `public` şeması erişilebilir olmalı. `lingoverse_meydan` şemasını dışarı açma.
+2. **Authentication** ayarlarında **Allow anonymous sign-ins** seçeneğini aç. Data API etkin ve `public` şeması erişilebilir olmalı. `lingoverse_meydan` ve `lingoverse_rpc` şemalarını dışarı açma.
 3. **SQL Editor** bölümünde [meydan.sql](meydan.sql) dosyasının tamamını bir kez çalıştır. Bu sürüm kendi tablolarını oluşturur. Daha önceki rehberdeki `public.posts` ve `public.reports` kayıtlarını değiştirmez ve taşımaz.
 4. Projenin **Project URL** ve **Publishable key** değerlerini [meydan-config.js](meydan-config.js) içindeki boş alanlara yaz. Yalnızca `sb_publishable_` ile başlayan, tarayıcıya yönelik anahtar kullan. Gizli anahtarı, `service_role` değerini veya veritabanı parolasını siteye, GitHub’a ya da sohbete koyma.
 5. Yapılandırmayı yayımla ve [Meydan’ı aç](https://evrnkir.github.io/lingoverse/#meydan). Eski ayar önbellekte kalmışsa `index.html` içindeki `meydan-config.js` sürümünü artır.

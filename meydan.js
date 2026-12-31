@@ -321,7 +321,11 @@ const Meydan=(()=>{
   const category=story?.topic||root?.topic||d?.topic||topic||topics[0];
   const starter=story?.start||(isReply||card?'I think ':'Today I ');
   const example=story?.example||(isReply||card?'I think that’s a good idea.':'Today I learned a new word. What did you learn?');
-  composing={thread,card};
+  const canChoose=publicMode&&thread<=0;
+  const byLink=!publicMode||(canChoose&&!!d&&d.byLink!==false);
+  const publicLabel=isReply?'Yanıtı paylaş':'Meydan’da paylaş';
+  const linkLabel='Kart bağlantısı oluştur';
+  composing={thread,card,byLink};
   const quote=card&&incoming?.body?incoming:root;
   const title=card?'Yanıt kartı':isReply?'Sohbete katıl':'Yazı yaz';
   dialog(title,`
@@ -329,6 +333,10 @@ const Meydan=(()=>{
    ${quote?`<blockquote><b>${esc(quote.nick)}</b><p dir="auto">${esc(quote.body)}</p></blockquote>`:''}
    ${hasReplies?`<button class="link mJump" data-m="jump">${icon('chat',16)} ${Number(hasReplies)} yanıtı gör ${icon('down',16)}</button>`:''}
    <form id="my-form">
+    ${canChoose?`<fieldset class="mDestination"><legend class="sr-only">Yazını nasıl paylaşacaksın?</legend>
+     <label><input type="radio" name="delivery" value="public" ${byLink?'':'checked'}><span>${icon('chat',16)} Meydan</span></label>
+     <label><input type="radio" name="delivery" value="link" ${byLink?'checked':''}><span>${icon('edit',16)} Arkadaşa kart</span></label>
+    </fieldset>`:''}
     <div class="mPair">
      <label>Takma ad<input type="text" id="my-nick" placeholder="Örn. Martı" maxlength="20" autocomplete="off" required></label>
      <label ${isReply||card?'hidden':''}>Konu<select id="my-category">${options(category)}</select></label>
@@ -337,14 +345,14 @@ const Meydan=(()=>{
     <div class="mCounter"><button type="button" data-m="starter" class="link">${icon('bulb',16)} <span lang="en">${starter}…</span> ile başla</button>
     <small id="my-length">0 / 280</small></div>
     <small id="my-local"></small>
-    ${publicMode?`<label class="mAccept"><input id="my-consent" type="checkbox" required>
+    ${publicMode?`<div id="my-public" ${byLink?'hidden':''}><label class="mAccept"><input id="my-consent" type="checkbox" ${byLink?'':'required'}>
       <span>Takma adım ve yazım herkese açık olacak. Saygılı yazacağım ve kişisel bilgilerimi paylaşmayacağım.</span></label>
-     <details><summary>Yazım nerede saklanır?</summary><p>Yazın, takma adın, zaman ve anonim oturum kimliğin Supabase’de saklanır. Oturumun bu tarayıcıya bağlı. Site verilerini silersen yazını silme erişimini kaybedebilirsin. Bir ana yazıyı silmek yanıtlarını da kaldırır. Bildirimler diğer ziyaretçilere gösterilmez.</p></details>`:
-     `<p class="mExplain">${card?'Yanıtını yeni bir bağlantıyla gönder.':'Ortak akış henüz açık değil. Arkadaşına bir sohbet kartı gönderebilirsin.'} Bağlantıya sahip herkes takma adını ve yazını okuyabilir. Kişisel bilgi ekleme. Gönderilen bağlantı geri alınamaz.</p>`}
+     <details><summary>Yazım nerede saklanır?</summary><p>Yazın, takma adın, zaman ve anonim oturum kimliğin Supabase’de saklanır. Oturumun bu tarayıcıya bağlı. Site verilerini silersen yazını silme erişimini kaybedebilirsin. Bir ana yazıyı silmek yanıtlarını da kaldırır. Bildirimler diğer ziyaretçilere gösterilmez.</p></details></div>`:''}
+    <p class="mExplain" id="my-private" ${byLink?'':'hidden'}>${card?'Yanıtını yeni bir bağlantıyla gönder.':publicMode?'Kartın Meydan’da görünmez.':'Ortak akış henüz açık değil. Arkadaşına bir sohbet kartı gönderebilirsin.'} Bağlantıya sahip herkes takma adını ve yazını okuyabilir. Kişisel bilgi ekleme. Gönderilen bağlantı geri alınamaz.</p>
     <p role="alert" id="my-error"></p>
     <div class="mTools">
      <button type="button" class="link" data-action="close">Kapat</button>
-     <button type="submit" class="primary">${publicMode?(isReply?'Yanıtı paylaş':'Meydan’da paylaş'):'Kart bağlantısı oluştur'}</button>
+     <button type="submit" id="my-send" class="primary">${byLink?linkLabel:publicLabel}</button>
     </div>
     <div id="my-share" hidden></div>
    </form>
@@ -354,7 +362,21 @@ const Meydan=(()=>{
   field.value=d?.body||'';
   $('my-length').textContent=field.value.length+' / 280';
   form.oninput=e=>{if(['my-text','my-nick','my-category'].includes(e.target.id))record()};
-  form.onsubmit=e=>{e.preventDefault();if(publicMode)publish(form);else makeCard()};
+  if(canChoose)form.onchange=e=>{
+   if(e.target.name!=='delivery')return;
+   composing.byLink=e.target.value==='link';
+   $('my-public').hidden=composing.byLink;
+   $('my-consent').required=!composing.byLink;
+   $('my-consent').checked=false;
+   $('my-private').hidden=!composing.byLink;
+   $('my-send').textContent=composing.byLink?linkLabel:publicLabel;
+   record();
+  };
+  form.onsubmit=e=>{
+   e.preventDefault();
+   if(composing.byLink)makeCard();
+   else if(publicMode)publish(form);
+  };
   form.querySelector('[data-m="starter"]').onclick=()=>{
    if(!field.value.trim()){field.value=starter;record()}
    else if(!field.value.startsWith(starter))$('my-error').textContent='Şöyle yazabilirsin. '+example;
@@ -364,7 +386,7 @@ const Meydan=(()=>{
   if(isReply&&publicMode)loadReplies(thread);
  }
  async function publish(form){
-  if(form.dataset.busy||!$('my-consent').checked)return;
+  if(form.dataset.busy||composing.byLink||!$('my-consent').checked)return;
   const d=fields();
   if(!validate(d))return;
   form.dataset.busy='yes';
@@ -385,7 +407,7 @@ const Meydan=(()=>{
      loadReplies(d.thread);
     }else{
      $('modal').close();toast('Yazın Meydan’da paylaşıldı.');
-     topic='';$('my-topic').value='';
+     topic='';$('my-topic').value='';refreshCards();
      document.querySelector('.mTalk')?.scrollIntoView({block:'nearest'});
     }
    }else toast('Yazın Meydan’da paylaşıldı.');
@@ -402,7 +424,7 @@ const Meydan=(()=>{
    <h3>Kendi konunu aç</h3>
    <p>Yazı yaz’a dokun ve bir takma ad seç. Örneğin <b lang="en">“I love music. What’s your favourite song?”</b> yazabilirsin.</p>
    <h3>${api.enabled?'Sohbete katıl':'Bir arkadaşını davet et'}</h3>
-   <p>${api.enabled?'Bir yazıyı beğenebilir, yanıtlarını okuyabilir veya kendi yanıtını paylaşabilirsin. Yeni yazılar için Yenile’ye dokun. Uygunsuz içerik görürsen Bildir’i seç.':'Ortak akış henüz açık değil. Kart bağlantısı oluştur, kopyala ve arkadaşına gönder. Arkadaşın kendi kartının bağlantısını sana geri gönderebilir. Kartlar herkese açık akışta görünmez.'}</p>
+   <p>${api.enabled?'Bir yazıyı beğenebilir, yanıtlarını okuyabilir veya kendi yanıtını paylaşabilirsin. Yeni yazılar için Yenile’ye dokun. Uygunsuz içerik görürsen Bildir’i seç. Bir arkadaşına yazmak için Arkadaşa kart seçeneğiyle bağlantı oluştur.':'Ortak akış henüz açık değil. Kart bağlantısı oluştur, kopyala ve arkadaşına gönder. Arkadaşın kendi kartının bağlantısını sana geri gönderebilir. Kartlar herkese açık akışta görünmez.'}</p>
    <p>Taslaklarını bu tarayıcıda bulabilir ve silebilirsin. Telefon, adres ve okul gibi kişisel bilgileri paylaşma.</p></div>`);
  }
  document.addEventListener('change',e=>{

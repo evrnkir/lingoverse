@@ -1,7 +1,11 @@
--- Lingoverse v0.14. Supabase SQL Editor'da proje sahibi olarak bir kez çalıştır.
+-- Lingoverse v0.14.1. Supabase SQL Editor'da proje sahibi olarak bir kez çalıştır.
 -- Uygulama tablolarına doğrudan erişim yok. Üç RPC dışında istemci yetkisi verilmez.
 begin;
 create schema if not exists lingoverse_meydan;
+-- Veri tabloları ve işlevleri ayrı şemalarda kalır. Data API yalnızca public'i kullanır.
+create schema if not exists lingoverse_rpc;
+revoke all on schema lingoverse_rpc from public, anon, authenticated;
+grant usage on schema lingoverse_rpc to anon, authenticated;
 revoke all on schema lingoverse_meydan from public, anon, authenticated;
 
 create table if not exists lingoverse_meydan.posts (
@@ -30,6 +34,8 @@ create table if not exists lingoverse_meydan.likes (
 create table if not exists lingoverse_meydan.rate_limit (
  author uuid primary key, posted_at timestamptz not null
 );
+-- Gizlenen yanıtların silinmesinde de üst yazı üzerinden arama yapılır.
+create index if not exists parent_idx on lingoverse_meydan.posts(parent_id);
 create index if not exists feed_idx on lingoverse_meydan.posts(parent_id,reading,id desc) where not hidden;
 create index if not exists reading_idx on lingoverse_meydan.posts(reading,id desc) where not hidden and reading is not null;
 alter table lingoverse_meydan.posts enable row level security;
@@ -39,14 +45,30 @@ alter table lingoverse_meydan.rate_limit enable row level security;
 revoke all on all tables in schema lingoverse_meydan from public, anon, authenticated;
 revoke all on all sequences in schema lingoverse_meydan from public, anon, authenticated;
 
+-- Ziyaretçiler tablolara doğrudan yazamaz veya tablolardan satır okuyamaz.
+-- İzinler sonradan değişse bile yazı, beğeni ve bildirimler tanımlı işlevlerden geçer.
+drop policy if exists deny_direct_client on lingoverse_meydan.posts;
+create policy deny_direct_client on lingoverse_meydan.posts
+ as restrictive for all to anon,authenticated using (false) with check (false);
+drop policy if exists deny_direct_client on lingoverse_meydan.likes;
+create policy deny_direct_client on lingoverse_meydan.likes
+ as restrictive for all to anon,authenticated using (false) with check (false);
+drop policy if exists deny_direct_client on lingoverse_meydan.reports;
+create policy deny_direct_client on lingoverse_meydan.reports
+ as restrictive for all to anon,authenticated using (false) with check (false);
+drop policy if exists deny_direct_client on lingoverse_meydan.rate_limit;
+create policy deny_direct_client on lingoverse_meydan.rate_limit
+ as restrictive for all to anon,authenticated using (false) with check (false);
+
 -- 0 ana akış, -1…-9 okuma sohbeti, pozitif sayı bir ana yazının yanıtları.
-create or replace function public.meydan_liste(p_thread bigint, p_topic text, p_before bigint)
+create or replace function lingoverse_rpc.meydan_liste(p_thread bigint, p_topic text, p_before bigint)
 returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare
  me uuid := auth.uid();
  output jsonb;
 begin
  if p_thread is null or p_thread < -9 then raise exception 'meydan_yok'; end if;
+ if p_topic is null or p_topic not in ('','Genel','İstanbul','Yemek','Müzik','İngilizce') then raise exception 'meydan_metin'; end if;
  if p_thread>0 and not exists (
   select 1 from lingoverse_meydan.posts p
   where p.id=p_thread and p.parent_id is null and p.reading is null and not p.hidden
@@ -82,7 +104,7 @@ begin
  return output;
 end $$;
 
-create or replace function public.meydan_yaz(p_thread bigint,p_nick text,p_topic text,p_body text)
+create or replace function lingoverse_rpc.meydan_yaz(p_thread bigint,p_nick text,p_topic text,p_body text)
 returns bigint language plpgsql security definer set search_path='' as $$
 declare
  me uuid := auth.uid();
@@ -105,7 +127,7 @@ begin
   select p.topic into target_topic from lingoverse_meydan.posts p
    where p.id=p_thread and not p.hidden and p.parent_id is null and p.reading is null
    and not exists(select from lingoverse_meydan.reports r where r.post_id=p.id and r.author=me)
-   for key share;
+   for share;
   if not found then raise exception 'meydan_yok'; end if;
  elsif p_thread<0 then
   target_topic:=(array['Genel','İstanbul','İngilizce','Yemek','Yemek','İngilizce','İstanbul','Müzik','Müzik'])[-p_thread];
@@ -126,7 +148,7 @@ begin
  return new_id;
 end $$;
 
-create or replace function public.meydan_islem(p_id bigint,p_action text)
+create or replace function lingoverse_rpc.meydan_islem(p_id bigint,p_action text)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  me uuid := auth.uid();
@@ -140,7 +162,11 @@ begin
  end if;
  select p.author into owner_id from lingoverse_meydan.posts p
  where p.id=p_id and not p.hidden
- and not exists(select from lingoverse_meydan.posts parent where parent.id=p.parent_id and parent.hidden)
+ and not exists(select from lingoverse_meydan.posts parent
+  where parent.id=p.parent_id and (parent.hidden or exists(
+   select from lingoverse_meydan.reports r where r.post_id=parent.id and r.author=me)))
+ and (p_action='report' or not exists(
+  select from lingoverse_meydan.reports r where r.post_id=p.id and r.author=me))
  for update;
  if not found then raise exception 'meydan_yok'; end if;
  if p_action='report' then
@@ -159,6 +185,26 @@ begin
  end if;
  return jsonb_build_object('likes',(select count(*) from lingoverse_meydan.likes where post_id=p_id));
 end $$;
+
+revoke all on function lingoverse_rpc.meydan_liste(bigint,text,bigint) from public,anon,authenticated;
+revoke all on function lingoverse_rpc.meydan_yaz(bigint,text,text,text) from public,anon,authenticated;
+revoke all on function lingoverse_rpc.meydan_islem(bigint,text) from public,anon,authenticated;
+grant execute on function lingoverse_rpc.meydan_liste(bigint,text,bigint) to anon,authenticated;
+grant execute on function lingoverse_rpc.meydan_yaz(bigint,text,text,text) to authenticated;
+grant execute on function lingoverse_rpc.meydan_islem(bigint,text) to authenticated;
+-- Bu üç giriş noktası çağıranın yetkileriyle çalışır. Kullanıcı kimliği parametre olarak alınmaz.
+create or replace function public.meydan_liste(p_thread bigint,p_topic text,p_before bigint)
+returns jsonb language sql stable security invoker set search_path='' as $$
+ select lingoverse_rpc.meydan_liste(p_thread,p_topic,p_before)
+$$;
+create or replace function public.meydan_yaz(p_thread bigint,p_nick text,p_topic text,p_body text)
+returns bigint language sql security invoker set search_path='' as $$
+ select lingoverse_rpc.meydan_yaz(p_thread,p_nick,p_topic,p_body)
+$$;
+create or replace function public.meydan_islem(p_id bigint,p_action text)
+returns jsonb language sql security invoker set search_path='' as $$
+ select lingoverse_rpc.meydan_islem(p_id,p_action)
+$$;
 
 revoke all on function public.meydan_liste(bigint,text,bigint) from public,anon,authenticated;
 revoke all on function public.meydan_yaz(bigint,text,text,text) from public,anon,authenticated;

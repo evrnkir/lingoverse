@@ -1,4 +1,4 @@
-# Lingoverse v0.14.0 · Yaşayan İstanbul
+# Lingoverse v0.14.1 · Yaşayan İstanbul
 
 Lingoverse, İstanbul’da geçen hikâyeler ve kısa konuşmalarla başlangıç düzeyinde İngilizce çalışabileceğin bir web uygulaması.
 
@@ -8,8 +8,8 @@ Lingoverse, İstanbul’da geçen hikâyeler ve kısa konuşmalarla başlangıç
 
 - [Meydan’a git](https://evrnkir.github.io/lingoverse/#meydan). Dokuz kısa yazıdan biri her gün öne çıkar. Soruyu dinle, Türkçesine bak ve **Yanıtla** ile bir cümle yaz.
 - **Yazı yaz** ile konunu seç. Taslaklar ve ayraçla kaydettiğin yazılar bu tarayıcıda kalır.
-- Ortak akış kapalıyken kart bağlantını bir arkadaşına gönderebilirsin. Bağlantıyı alan herkes karttaki takma adı ve metni okuyabilir.
-- Takma adla herkese açık yazı, yanıt, beğeni ve bildirim için [Meydan kurulumuna](MEYDAN-KURULUM.md) bak.
+- Herkese açık bir yazı için **Meydan**’ı, bağlantı göndermek için **Arkadaşa kart**’ı seç. Bağlantıyı alan herkes karttaki takma adı ve metni okuyabilir.
+- Ortak akışta bir yazıyı beğenebilir ve yanıtlayabilirsin. Kendi yazını silmek için aynı tarayıcıyı kullan. Uygunsuz içerikler için **Bildir**’i seç.
 
 ## v0.9.1 · İlk konuşman
 
