@@ -1,0 +1,17 @@
+.jFab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;padding:12px 18px;border-radius:30px;background:#ffd376;color:#101a23;font-weight:700;box-shadow:0 8px 24px #0008}
+.jFab[hidden]{display:none}
+.jGain{position:fixed;left:50%;top:80px;translate:-50%;z-index:60;padding:10px 18px;border-radius:30px;background:#ffd376;color:#101a23;font-weight:700;animation:jUp 1.6s forwards;pointer-events:none}
+.jBit{position:fixed;left:50%;top:55%;width:9px;height:13px;z-index:60;pointer-events:none;animation:jPop 1.3s ease-out forwards}
+.jLine,.jWay{display:grid;gap:4px;width:100%;text-align:left;margin-top:10px}
+.jLine{padding:14px;border-radius:14px;background:var(--soft)}
+.jLine span{color:var(--orange)}
+.jWay small,.jLine small{color:var(--dim)}
+@keyframes jUp{from{opacity:0;transform:translateY(12px)}15%,80%{opacity:1;transform:none}to{opacity:0;transform:translateY(-12px)}}
+@keyframes jPop{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:no-preference){button:active{scale:.97}}
+.qBar{position:absolute;left:10px;right:10px;top:72px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #ffd376;border-radius:14px;background:#101f2eee;text-align:left}
+.qBar small{display:block;color:#ffd376;font-weight:700}
+.qBar button{flex:none;padding:10px 14px;border-radius:12px;background:#ffd376;color:#101a23;font-weight:700}
+.qMark{position:absolute;z-index:25;translate:-50% -100%;width:46px;height:46px;justify-content:center;border-radius:50%;background:#ffd376;color:#101a23;font-size:22px;box-shadow:0 6px 16px #0007}
+@media(prefers-reduced-motion:no-preference){.qMark{animation:qHop .8s infinite alternate}}
+@keyframes qHop{to{margin-top:-10px}}
