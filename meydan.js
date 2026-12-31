@@ -40,6 +40,36 @@ const Meydan=(()=>{
    start:'It sounds like ',example:'It sounds like waves on the beach.'}
  ];
  const topics=['Genel','İstanbul','Yemek','Müzik','İngilizce'];
+ // Her konuya bir sesli soru ve başlangıç kalıbı. İçerik, kullanıcının
+ // yazdığı metinden ayrı tutulur. Taslağa yalnızca kullanıcı isterse girer.
+ const ideas=[
+  ['What made you smile today?','Bugün seni ne gülümsetti?','Today I ','Bugün ben…'],
+  ['Where do you like to go in Istanbul?','İstanbul’da nereye gitmeyi seversin?','I like going to ','… gitmeyi severim.'],
+  ['What do you usually have for breakfast?','Kahvaltıda genelde ne yersin?','For breakfast, I usually have ','Kahvaltıda genelde … yerim.'],
+  ['What song do you play on repeat?','Hangi şarkıyı tekrar tekrar dinlersin?','I love listening to ','… dinlemeyi seviyorum.'],
+  ['What new word did you learn today?','Bugün hangi yeni kelimeyi öğrendin?','Today I learned ','Bugün … öğrendim.']
+ ];
+ const translations=['Çay istiyorum, lütfen.','Otobüse binelim.','Kadıköy’e, lütfen.','Ekmeğe ve peynire ihtiyacım var.','Biraz şeftali istiyorum.','Kedi beni eve kadar takip etti.','Bence çok güzel.','Bir şarkı çalabiliyorum.','Sahildeki dalgalar gibi geliyor.'];
+ let ideaIndex=0;
+ const ideaOf=()=>topic?topics.indexOf(topic):ideaIndex;
+ function promptCard(){
+  const i=ideaOf(),[q,tr]=ideas[i];
+  return `<div class="mCardIdea">
+   <div class="mIdeaText">
+    <span class="mHint">${icon('bulb',16)} Sohbet fikri · ${topics[i]}</span>
+    <div class="mAsk"><strong lang="en">${q}</strong>${speaker('prompt'+i,'Örnek soruyu dinle')}</div>
+    <p>${tr}</p>
+   </div>
+   <div class="mActions"><button class="mUse" data-m="use-idea">${icon('edit',17)} Soruyu kullan</button>
+    ${topic?'':`<button class="link" data-m="next-idea">${icon('retry',16)} Başka soru</button>`}</div>
+   </div>`;
+ }
+ function ideasFor(topicName){
+  const i=Math.max(0,topics.indexOf(topicName)),[q,tr,start,mean]=ideas[i];
+  return `<div class="mExample"><button type="button" data-m="phrase" data-id="${i}"><span lang="en">${q}</span><small>${tr}</small></button>
+   ${speaker('prompt'+i,'Örnek soruyu dinle')}</div>
+   <button type="button" class="mPattern" data-m="phrase" data-part="start" data-id="${i}"><span lang="en">${start}…</span><small>${mean}</small></button>`;
+ }
  const api=MeydanAPI,ns='lingoverse-meydan-',prefix='#meydan/kart/';
  const atPage=()=>window.location?.hash==='#meydan'||window.location?.hash?.startsWith(prefix);
  const today=()=>readings[day()%readings.length];
@@ -69,8 +99,8 @@ const Meydan=(()=>{
   return put('taslaklar',[...drafts.values()]);
  }
  function invite(){
-  return `<button class="mInvite" data-action="meydan"><span>${icon('chat',23)}</span>
-   <span><b>Meydan · Günün sorusu</b><em lang="en">${question(today())}</em></span>${icon('forward',21)}</button>`;
+  return `<button class="mInvite" data-action="meydan"><span class="homeArt"><img alt="" src="assets/bolum${today().id}.webp"></span>
+   <span><b>${icon('chat',16)} Meydan · Günün sorusu</b><em lang="en">${question(today())}</em></span>${icon('forward',21)}</button>`;
  }
  function reading(r,main=false){
   const marked=saved.has(r.id),n=counts[r.id]||0,slot=(main?'lead-':'')+r.id;
@@ -103,31 +133,62 @@ const Meydan=(()=>{
   if(b){b.textContent=draftLabel();b.hidden=!drafts.size}
  }
  function page(){
+  ideaIndex=day()%ideas.length;
   requestId++;loading=false;
   incoming=readLink();
   return `<section id="meydan-page">
-    <div class="mHeading"><div><h1>Meydan</h1><p>Bir yazı oku, İngilizce bir cümleyle sohbete katıl.</p></div>
+    <div class="mHeading"><h1>Meydan</h1>
      <div class="mTools"><button class="link" id="my-drafts" data-m="drafts" ${drafts.size?'':'hidden'}>${draftLabel()}</button>
-     <button class="primary" data-m="write">${icon('edit',19)} Yazı yaz</button></div></div>
+     <button class="primary" data-m="write">${icon('edit',19)} Yazı yaz</button></div>
+      <p>Bir yazı oku, tek bir İngilizce cümleyle sohbete katıl.</p></div>
     ${incomingHTML()}
-    ${reading(today(),true)}
-    <div class="mTabs"><label><span class="sr-only">Konu seç</span><select id="my-topic">${options(topic,true)}</select></label>
-     <button class="link" data-m="help">${icon('bulb',17)} Nasıl yazılır?</button></div>
-    ${api.enabled?`<section class="mTalk"><div class="mRow"><h2>Sohbetler</h2><button class="link" data-m="reload">${icon('retry',16)} Yenile</button></div>
-     <p id="my-status" role="status"></p><div id="my-feed">${feedHTML()}</div></section>`:''}
+    <div class="mLeadWrap">${reading(today(),true)}</div>
+    <div class="mTabs">
+     ${api.enabled?'<h2>Sohbetler</h2>':''}
+     <div class="mTopics" role="group" aria-label="Konu seç">${['',...topics].map((t,i)=>`<button data-m="topic" data-id="${i}" aria-pressed="${t===topic}">${t||'Tümü'}</button>`).join('')}</div>
+     <label class="mFilter"><span class="sr-only">Konu seç</span><select id="my-topic">${options(topic,true)}</select></label>
+     ${api.enabled?`<button class="link" data-m="reload" aria-label="Yenile" title="Yenile">${icon('retry',17)}<span>Yenile</span></button>`:''}</div>
+    ${api.enabled?`<section class="mTalk" aria-label="Sohbetler">
+     <p id="my-status" role="status"></p>
+     <button id="my-new" aria-live="polite" class="mNew" data-m="reload" hidden></button>
+     <div id="my-active"></div>
+     <div id="my-feed">${feedHTML()}</div></section>`:''}
+    <button class="link mHelp" data-m="help">${icon('bulb',17)} Nasıl yazılır?</button>
     <div class="mRow"><h2>İstanbul’dan kısa yazılar</h2>
      <button class="link" data-m="saved" aria-pressed="${savedOnly}">${icon('bookmark',17)} Kaydettiklerim</button></div>
     <div class="mLibrary" id="my-library">${library()}</div>
    </section>`;
  }
- function mount(){if(api.enabled)loadFeed()}
+ let watching=false;
+ function mount(){
+  if(!api.enabled)return;
+  if(!watching){
+   watching=true;
+   setInterval(checkUpdates,20000);
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdates()});
+   window.addEventListener('online',checkUpdates);
+  }
+  loadFeed();
+ }
+ function setTopic(t){
+  if(t===topic)return;
+  if(playing.startsWith('prompt'))stopAudio();
+  topic=t;feed=[];more=false;
+  $('my-topic').value=t;
+  document.querySelectorAll('[data-m="topic"]').forEach(b=>b.setAttribute('aria-pressed',String((topics[+b.dataset.id-1]||'')===topic)));
+  if(api.enabled){$('my-feed').innerHTML='';showCounts();loadFeed()}
+  refreshCards();
+ }
  function refreshCards(){
   $('my-library').innerHTML=library();
   syncSound();
  }
  function showCounts(){
+  const active=readings.filter(r=>counts[r.id]>0&&(!topic||topic===r.topic)).sort((a,b)=>counts[b.id]-counts[a.id]);
+  if($('my-active'))$('my-active').innerHTML=active.length?`<div class="mOngoing"><span>${icon('chat',16)} Yazılardaki sohbetler</span>
+    ${active.map(r=>`<button data-m="reply" data-id="-${r.id}"><span lang="en">${r.title}</span> · ${Number(counts[r.id])} yanıt</button>`).join('')}</div>`:'';
   readings.forEach(r=>{
-   document.querySelectorAll(`[data-m="reply"][data-id="-${r.id}"] span`).forEach(el=>el.textContent=counts[r.id]?Number(counts[r.id])+' yanıt':'Yanıtla');
+   document.querySelectorAll(`.mRead [data-m="reply"][data-id="-${r.id}"] span`).forEach(el=>el.textContent=counts[r.id]?Number(counts[r.id])+' yanıt':'Yanıtla');
   });
  }
  function mark(id){
@@ -145,24 +206,25 @@ const Meydan=(()=>{
  // Ortak akış. Ana yazı 0, bir yazıya yanıt pozitif, bir okumaya yanıt negatif kimlik taşır.
  function postHTML(p,reply=false){
   if(!positive(p.id))return '';
+  const initial=String(p.nick||'').trim().slice(0,1).toLocaleUpperCase('tr-TR');
   const when=new Date(p.created_at).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   return `<article class="mPost" data-post="${p.id}">
-    <div class="mBy"><b dir="auto">${esc(p.nick)}</b>${p.mine?'<span>Sen</span>':''}<span>${esc(p.topic)}</span><time>${esc(when)}</time></div>
+    <div class="mBy"><i aria-hidden="true" class="mInitial hue${(initial.charCodeAt(0)||0)%4}">${esc(initial)}</i><b dir="auto">${esc(p.nick)}</b>${p.mine?'<span>Sen</span>':''}<span>${esc(p.topic)}</span><time>${esc(when)}</time></div>
     <p dir="auto">${esc(p.body)}</p>
     <div class="mActions">
-     ${reply?'':`<button class="mAnswer" data-m="reply" data-id="${p.id}">${icon('chat',17)} ${p.replies?Number(p.replies)+' yanıt':'Yanıtla'}</button>`}
+     ${reply?(p.mine?'':`<button class="mAnswer" data-m="address" data-id="${p.id}">${icon('chat',17)} Yanıtla</button>`):`<button class="mAnswer"  data-m="reply" data-id="${p.id}">${icon('chat',17)} ${p.replies?Number(p.replies)+' yanıt':'Yanıtla'}</button>`}
      <button class="link mHeart" data-id="${p.id}" data-m="like" aria-pressed="${!!p.liked}" aria-label="Beğen">${icon('heart',17)} <span>${Number(p.likes)||0}</span></button>
      <button class="link mMuted" data-m="${p.mine?'delete':'report'}" data-id="${p.id}">${p.mine?'Sil':'Bildir'}</button>
     </div></article>`;
  }
  function feedHTML(){
-  if(!feed.length)return loading||warning?'':'<p class="mEmpty">Sohbeti sen başlat. Kısa bir soru sorman yeterli.</p>';
+  if(!feed.length)return loading||warning?'':`<div id="my-idea">${promptCard()}</div>`;
   return feed.map(p=>postHTML(p)).join('')+(more?'<button class="link" data-m="more">Daha çok yazı göster</button>':'');
  }
  async function loadFeed(append=false){
   if(view!=='meydan'||!api.enabled||(append&&loading))return;
   const id=++requestId,box=$('my-feed');
-  loading=true;warning='';
+  loading=true;warning='';$('my-new').hidden=true;
   $('my-status').textContent='Sohbetler yükleniyor…';
   try{
    const data=await api.list(0,topic,append?feed.at(-1)?.id:null);
@@ -177,11 +239,50 @@ const Meydan=(()=>{
    if(id===requestId&&view==='meydan'){
     loading=false;
     $('my-status').textContent=warning;
-    box.innerHTML=feedHTML();
+    box.innerHTML=feedHTML();syncSound();
    }
   }
  }
- let replies=[],nextReply=false,replyLoad=0;
+ // Bir konuşma açıkken sadece o diziyi denetle. Oturum açmadan da
+ // okunabilir. Kullanıcı yazı okurken, yazarken veya sayfalama yaparken
+ // mevcut listeyi baştan çizme, yeni yazıları bir düğmeyle haber ver.
+ let replies=[],nextReply=false,replyLoad=0,checking=false,busyActions=0;
+ async function checkUpdates(){
+  if(!api.enabled||checking||loading||busyActions||view!=='meydan'||document.hidden||navigator.onLine===false)return;
+  const modal=$('modal'),reply=modal.open;
+  const box=reply?$('my-replies'):$('my-feed'),notice=reply?$('my-new-replies'):$('my-new');
+  if(!box||!notice||box.getAttribute('aria-busy')==='true'||(reply&&(!composing?.thread||composing.byLink||$('my-form')?.dataset.busy)))return;
+  const version=reply?replyLoad:requestId,thread=reply?composing.thread:0;
+  checking=true;
+  try{
+   const data=await api.list(thread,reply?'':topic);
+   if(!box.isConnected||modal.open!==reply||version!==(reply?replyLoad:requestId)||busyActions||view!=='meydan')return;
+   if(!reply){
+    const changed=Object.keys({...counts,...data.counts}).some(k=>counts[k]!==data.counts?.[k]);
+    if(changed){counts=data.counts||{};showCounts()}
+   }
+   const current=reply?replies:feed,latest=data.posts;
+   if(!reply&&warning&&!current.length&&latest.length){
+    feed=latest;more=data.more;box.innerHTML=feedHTML();
+    notice.hidden=true;
+   }else{
+    const was=current.slice(0,20);
+    const changed=was.length!==latest.length||latest.some((p,i)=>p.id!==was[i]?.id||p.replies!==was[i]?.replies||p.likes!==was[i]?.likes||p.liked!==was[i]?.liked);
+    notice.hidden=!changed;
+    if(changed){
+     const n=latest.filter(p=>p.id>(was[0]?.id||0)).length;
+     notice.textContent=n?`${n}${n===20&&data.more?'+':''} yeni ${reply?'yanıt':'yazı'} göster`:reply?'Yanıtları güncelle':'Sohbetleri güncelle';
+    }
+   }
+   if(!reply&&warning){warning='';$('my-status').textContent='';if(!latest.length)box.innerHTML=feedHTML()}
+  }catch{
+   // Geçici kesintide taslağı ve okunmakta olan yazıları koru.
+  }finally{checking=false}
+ }
+ function drawReplies(box){
+  box.innerHTML=(replies.length?replies.map(p=>postHTML(p,true)).join(''):'<p>Henüz yanıt yok. İlk cümleyi sen yaz.</p>')+
+   (nextReply?'<button class="link" data-m="older">Önceki yanıtlar</button>':'');
+ }
  async function loadReplies(thread,append=false){
   const box=$('my-replies'),id=++replyLoad;
   if(!box||!api.enabled)return;
@@ -191,8 +292,8 @@ const Meydan=(()=>{
    if(id!==replyLoad||!box.isConnected)return;
    replies=(append?replies:[]).concat(data.posts);
    nextReply=data.more;
-   box.innerHTML=(replies.length?replies.map(p=>postHTML(p,true)).join(''):'<p>Henüz yanıt yok. İlk cümleyi sen yaz.</p>')+
-    (nextReply?'<button class="link" data-m="older">Önceki yanıtlar</button>':'');
+   drawReplies(box);
+   $('my-new-replies').hidden=true;
   }catch(e){
    if(id===replyLoad&&box.isConnected)box.innerHTML=`<p>${esc(api.message(e))}</p><button class="link" data-m="refresh">Tekrar dene</button>`;
   }finally{if(id===replyLoad)box.removeAttribute('aria-busy')}
@@ -204,7 +305,7 @@ const Meydan=(()=>{
   if(kind==='delete'&&!window.confirm('Yazın ve altındaki yanıtlar silinsin mi?'))return;
   if(kind==='report'&&!window.confirm('Bu yazıyı inceleme için bildirmek istiyor musun?'))return;
   if(kind==='like'&&p.liked)kind='unlike';
-  b.disabled=true;
+  b.disabled=true;busyActions++;
   try{
    const result=await api.action(id,kind);
    if(kind==='like'||kind==='unlike'){
@@ -219,7 +320,7 @@ const Meydan=(()=>{
     }
    }
   }catch(e){if($('modal').open&&$('my-error'))$('my-error').textContent=api.message(e);else toast(api.message(e))}
-  finally{b.disabled=false}
+  finally{b.disabled=false;busyActions--}
  }
  // Kartın içeriği, alıcı bağlantıyı açtığında yalnızca tarayıcıda okunur.
  // Her yeni kart sadece gönderenin kendi cümlesini taşır.
@@ -312,13 +413,24 @@ const Meydan=(()=>{
      <button data-m="discard" data-id="${key}" class="link">Sil</button></div>`;
    }).join('')}`);
  }
- function compose(thread,card=false){
+ function addText(text,front=false){
+  const field=$('my-text');
+  if(!field||field.disabled)return;
+  const current=field.value;
+  const join=current.trim()&&!/\s$/.test(current)?' ':'';
+  const next=front?text+current:current+join+text;
+  if(current.includes(text.trim())){$('my-error').textContent='Bu ifade zaten yazında var.';field.focus();return}
+  if(next.length>280){$('my-error').textContent='Bu ifade için yer kalmadı. Yazını biraz kısalt.';return}
+  field.value=next;record();field.focus();field.setSelectionRange?.(next.length,next.length);
+ }
+ function compose(thread,card=false,prompt=-1){
+  stopAudio();
   const story=findStory(-thread),root=feed.find(p=>p.id===thread);
   const d=drafts.get(card?'kart':thread);
   if(thread<0&&!story||thread>0&&!root&&!d)return;
   const isReply=thread!==0,publicMode=api.enabled&&!card;
   const hasReplies=publicMode&&(story?counts[story.id]:root?.replies);
-  const category=story?.topic||root?.topic||d?.topic||topic||topics[0];
+  const category=story?.topic||root?.topic||d?.topic||topics[prompt]||topic||topics[0];
   const starter=story?.start||(isReply||card?'I think ':'Today I ');
   const example=story?.example||(isReply||card?'I think that’s a good idea.':'Today I learned a new word. What did you learn?');
   const canChoose=publicMode&&thread<=0;
@@ -327,6 +439,8 @@ const Meydan=(()=>{
   const linkLabel='Kart bağlantısı oluştur';
   composing={thread,card,byLink};
   const quote=card&&incoming?.body?incoming:root;
+  const suggested=story?`<button type="button" class="mPattern" data-m="sample"><span lang="en">${story.example}</span><small>${translations[story.id-1]}</small></button>`:
+    isReply||card?[['I agree because ','Katılıyorum çünkü…'],['What about you?','Peki ya sen?'],['Can you give an example?','Bir örnek verebilir misin?']].map(([en,tr],i)=>`<button type="button" class="mPattern" data-m="sample"><span lang="en">${en}${i?'':'…'}</span><small>${tr}</small></button>`).join(''):ideasFor(category);
   const title=card?'Yanıt kartı':isReply?'Sohbete katıl':'Yazı yaz';
   dialog(title,`
    ${story?`<div class="mPrompt"><div><b lang="en">${question(story)}</b><small>${phrases[story.audio][1]}</small></div>${speaker(story.audio,'Soruyu dinle')}</div>`:''}
@@ -342,8 +456,12 @@ const Meydan=(()=>{
      <label ${isReply||card?'hidden':''}>Konu<select id="my-category">${options(category)}</select></label>
     </div>
     <label>${isReply||card?'Yanıtın':'Yazın'}<textarea id="my-text" lang="en" placeholder="${esc(example)}" maxlength="280" required rows="3"></textarea></label>
-    <div class="mCounter"><button type="button" data-m="starter" class="link">${icon('bulb',16)} <span lang="en">${starter}…</span> ile başla</button>
+    <div class="mCounter"><button type="button" data-m="starter" class="link">${icon('bulb',16)} <span lang="en" id="my-starter">${isReply||card?starter:ideas[topics.indexOf(category)][2]}…</span> ile başla</button>
     <small id="my-length">0 / 280</small></div>
+    <details class="mSuggestions" ${!isReply&&!card&&!d?.body&&prompt<0?'open':''}>
+      <summary>${isReply||card?'Yanıt önerileri':'Cümle önerileri'}</summary>
+      <div class="mSuggest" id="my-suggest">${suggested}</div>
+    </details>
     <small id="my-local"></small>
     ${publicMode?`<div id="my-public" ${byLink?'hidden':''}><label class="mAccept"><input id="my-consent" type="checkbox" ${byLink?'':'required'}>
       <span>Takma adım ve yazım herkese açık olacak. Saygılı yazacağım ve kişisel bilgilerimi paylaşmayacağım.</span></label>
@@ -356,13 +474,19 @@ const Meydan=(()=>{
     </div>
     <div id="my-share" hidden></div>
    </form>
-   ${isReply&&publicMode?`<div class="mRow"><h3>Yanıtlar</h3><button class="link" data-m="refresh">${icon('retry',16)} Yenile</button></div><div id="my-replies" tabindex="-1">Yanıtlar yükleniyor…</div>`:''}`);
+   ${isReply&&publicMode?`<div class="mRow"><h3>Yanıtlar</h3><button class="link" data-m="refresh">${icon('retry',16)} Yenile</button></div><button id="my-new-replies" aria-live="polite" class="mNew" data-m="refresh" hidden></button><div id="my-replies" tabindex="-1">Yanıtlar yükleniyor…</div>`:''}`);
   const form=$('my-form'),field=$('my-text');
   $('my-nick').value=d?.nick||get('takma-ad','');
   field.value=d?.body||'';
   $('my-length').textContent=field.value.length+' / 280';
   form.oninput=e=>{if(['my-text','my-nick','my-category'].includes(e.target.id))record()};
-  if(canChoose)form.onchange=e=>{
+  form.onchange=e=>{
+   if(e.target.id==='my-category'&&!isReply&&!card){
+    if(playing.startsWith('prompt'))stopAudio();
+    $('my-suggest').innerHTML=ideasFor(e.target.value);
+    $('my-starter').textContent=ideas[topics.indexOf(e.target.value)][2]+'…';
+    record();return;
+   }
    if(e.target.name!=='delivery')return;
    composing.byLink=e.target.value==='link';
    $('my-public').hidden=composing.byLink;
@@ -378,10 +502,15 @@ const Meydan=(()=>{
    else if(publicMode)publish(form);
   };
   form.querySelector('[data-m="starter"]').onclick=()=>{
-   if(!field.value.trim()){field.value=starter;record()}
-   else if(!field.value.startsWith(starter))$('my-error').textContent='Şöyle yazabilirsin. '+example;
+   const phrase=isReply||card?starter:ideas[topics.indexOf($('my-category').value)][2];
+   if(!field.value.trim()){field.value=phrase;record()}
+   else if(!field.value.startsWith(phrase))addText(phrase,!field.value.trimStart().startsWith('@'));
    field.focus();
   };
+  if(prompt>=0){
+   if(!field.value.trim()){field.value=ideas[prompt][0];record()}
+   else $('my-error').textContent='Mevcut taslağını açtık. Yazını değiştirmedik.';
+  }
   replies=[];
   if(isReply&&publicMode)loadReplies(thread);
  }
@@ -407,7 +536,9 @@ const Meydan=(()=>{
      loadReplies(d.thread);
     }else{
      $('modal').close();toast('Yazın Meydan’da paylaşıldı.');
-     topic='';$('my-topic').value='';refreshCards();
+     topic='';$('my-topic').value='';
+     document.querySelectorAll('[data-m="topic"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id==='0')));
+     refreshCards();
      document.querySelector('.mTalk')?.scrollIntoView({block:'nearest'});
     }
    }else toast('Yazın Meydan’da paylaşıldı.');
@@ -422,22 +553,33 @@ const Meydan=(()=>{
    <h3>Bir soruyla başla</h3>
    <p>Hoparlöre dokunarak soruyu dinle. Türkçesi ile metnin anlamını gör. Yanıtla düğmesi sana bir cümle başlangıcı önerir.</p>
    <h3>Kendi konunu aç</h3>
-   <p>Yazı yaz’a dokun ve bir takma ad seç. Örneğin <b lang="en">“I love music. What’s your favourite song?”</b> yazabilirsin.</p>
+   <p>Yazı yaz’a dokun ve bir takma ad seç. Cümle önerilerinden birini seçip kendi sözlerinle değiştirebilirsin. Örneğin <b lang="en">“I love music. What’s your favourite song?”</b> yazabilirsin.</p>
    <h3>${api.enabled?'Sohbete katıl':'Bir arkadaşını davet et'}</h3>
-   <p>${api.enabled?'Bir yazıyı beğenebilir, yanıtlarını okuyabilir veya kendi yanıtını paylaşabilirsin. Yeni yazılar için Yenile’ye dokun. Uygunsuz içerik görürsen Bildir’i seç. Bir arkadaşına yazmak için Arkadaşa kart seçeneğiyle bağlantı oluştur.':'Ortak akış henüz açık değil. Kart bağlantısı oluştur, kopyala ve arkadaşına gönder. Arkadaşın kendi kartının bağlantısını sana geri gönderebilir. Kartlar herkese açık akışta görünmez.'}</p>
+   <p>${api.enabled?'Bir yazıyı beğenebilir, yanıtlarını okuyabilir veya kendi yanıtını paylaşabilirsin. Sohbetleri açıkken 20 saniyede bir kontrol ederiz. Yeni yazılar için çıkan düğmeye dokun. Bir yanıta cevap verirsen yazarın takma adı mesajının başına eklenir. Bu yanıtı herkes görür. Uygunsuz içerik görürsen Bildir’i seç. Bir arkadaşına yazmak için Arkadaşa kart seçeneğiyle bağlantı oluştur.':'Ortak akış henüz açık değil. Kart bağlantısı oluştur, kopyala ve arkadaşına gönder. Arkadaşın kendi kartının bağlantısını sana geri gönderebilir. Kartlar herkese açık akışta görünmez.'}</p>
    <p>Taslaklarını bu tarayıcıda bulabilir ve silebilirsin. Telefon, adres ve okul gibi kişisel bilgileri paylaşma.</p></div>`);
  }
  document.addEventListener('change',e=>{
   if(e.target.id!=='my-topic')return;
-  topic=e.target.value;feed=[];more=false;
-  if(api.enabled){$('my-feed').innerHTML='';loadFeed()}
-  refreshCards();
+  setTopic(e.target.value);
  });
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-m]');
   if(!b||b.disabled||view!=='meydan')return;
   const {m,id:key}=b.dataset,id=Number(key),draftKey=key==='kart'?'kart':id;
   switch(m){
+   case 'topic':setTopic(topics[id-1]||'');break;
+   case 'next-idea':
+    if(playing.startsWith('prompt'))stopAudio();
+    ideaIndex=(ideaIndex+1)%ideas.length;$('my-idea').innerHTML=promptCard();
+    $('my-idea').querySelector('[data-m="next-idea"]').focus({preventScroll:true});break;
+   case 'use-idea':compose(0,false,ideaOf());break;
+   case 'phrase':addText(ideas[id][b.dataset.part?2:0]);break;
+   case 'sample':addText(b.querySelector('span').textContent.replace(/…$/,''));break;
+   case 'address':{
+    const p=replies.find(r=>r.id===id);
+    if(p){addText('@'+p.nick+' ',true);$('my-text').scrollIntoView({block:'center'})}
+    break;
+   }
    case 'help':help();break;
    case 'jump':$('my-replies').focus();$('my-replies').scrollIntoView({block:'start'});break;
    case 'translate':{

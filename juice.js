@@ -31,24 +31,23 @@ const scenes=[
  ['Adam mektubu görünce gülümsüyor.','Thank you! Can you read it to me?','Teşekkürler! Bana okuyabilir misin?',[['Sure, I can.','Tabii, okurum.',3],['Sorry, I am getting off.','Üzgünüm, iniyorum.',5]]],
  ['Adam bir an duraksıyor.','I can’t find my glasses. Can you help me?','Gözlüğümü bulamıyorum. Yardım eder misin?',[['Of course. Where are they?','Elbette. Nerede olabilir?',4],['Here is your letter.','Mektubunuz burada.',1]]],
  ['Son: Müjde. Mektup kızından.','She is coming to Istanbul tomorrow!','Yarın İstanbul’a geliyor!',[]],
- ['Son: Gözlük hep yanındaymış.','Oh! They are on my head!','A! Başımın üstündeymiş!',[]],
+ ['Son: Gözlük hep yanındaymış.','Oh! They’re on my head!','A! Başımın üstündeymiş!',[]],
  ['Son: Vapur iskeleye yanaştı.','No problem. Have a nice day.','Sorun değil. İyi günler.',[]]
 ];
 const key='lingoverse-mektup';
 const seen=()=>{try{return JSON.parse(localStorage.getItem(key))||[]}catch{return[]}};
-function say(t){if(!window.speechSynthesis||!on())return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}
 function scene(i){
  const [tr,en,mean,ways]=scenes[i];let found=seen();
  if(!ways.length&&!found.includes(i)){found=[...found,i];try{localStorage.setItem(key,JSON.stringify(found))}catch{}party0();reward('hikaye')}
- openModal('Vapurdaki Mektup',`<p>${tr}</p><button class="jLine" data-say="${i}"><b lang="en">${en}</b><small>${mean}</small><span>Dinle</span></button>
+ openModal('Vapurdaki Mektup',`<p>${tr}</p><div class="mPrompt audioLine"><div><b lang="en">${en}</b><small>${mean}</small></div>${speaker('letter'+i,'Repliği dinle')}</div>
  ${ways.map(([a,b,n])=>`<button class="secondary wide jWay" data-j="${n}"><b lang="en">${a}</b><small>${b}</small></button>`).join('')}
  ${ways.length?'':`<p>Bulduğun son: ${found.length} / 3</p><button class="primary wide" data-j="0">Başka bir yol dene</button>`}`);
- say(en);
+ stopAudio();if(s.auto)say('letter'+i);
 }
 const party0=()=>[523,784,1047].forEach((f,i)=>tone(f,i*.1,.25));
 addEventListener('click',e=>{
- const w=e.target.closest('[data-j]'),l=e.target.closest('[data-say]');
- if(w)scene(Number(w.dataset.j));else if(l)say(scenes[l.dataset.say][1]);
+ const w=e.target.closest('[data-j]');
+ if(w)scene(Number(w.dataset.j));
 });
 
 const fab=document.createElement('button');

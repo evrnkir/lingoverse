@@ -50,13 +50,13 @@ function streetPage(){
  <div class="stage9" id="stage9">
  <img class="land9" alt="${d.name}, ${d.street} sokağı" fetchpriority="high" draggable="false" src="streets/${d.file}.webp">
  <div class="tint9"></div>
- <div class="glow9" aria-hidden="true">${d.lights.map(([x,y])=>`<i style="left:${x}%;top:${y}%"></i>`).join('')}</div>
- ${a===0?'<i class="shine9"></i>':''}
- ${doors.map(({x,n})=>`<button class="door9 ${solved9(n)?'seen9':''}" style="left:${x/10}%" data-action="st-target" data-key="${n}" aria-label="${streetJobs[n].name} içine gir"><span>${icon(streetJobs[n].icon,18)}${streetJobs[n].name}${streetState9(n)}</span></button>`).join('')}
+ ${scenery9(a)}
+ ${doors.map(({x,n})=>`<button id="door9-${n}" class="door9 ${solved9(n)?'seen9':''}" style="left:${x/10}%" data-action="st-target" data-key="${n}" aria-label="${streetJobs[n].name} içine gir"><span>${icon(streetJobs[n].icon,18)}${streetJobs[n].name}${streetState9(n)}</span></button>`).join('')}
  <div id="dest9" hidden></div>${peopleHtml}
  ${cat?`<button class="cat9" style="left:${cat.x/10}%;top:${cat.y/10}%" data-action="st-target" data-key="${cat.n}" aria-label="Kedinin yanına git">${cat9()}<i></i></button>`:''}
  ${solved9(14)?`<div class="cat9 pet9" id="pet9">${cat9()}</div>`:''}
  <div class="walker9 me9" id="me9" style="left:${t.x/10}%;top:${t.y/10}%" aria-label="Sen"><span class="flag9">Sen</span>${traveler9(t.look,true)}</div>
+ ${garden9(a)}
  <div class="showers" id="rain9" aria-hidden="true"></div>
  </div>
  <div class="hud9"><div class="hudLeft9">
@@ -107,11 +107,27 @@ function setActor9(el,x,y,dir,moving){
  el.style.zIndex=String(Math.round(y));
  el.classList.toggle('stride9',!!moving&&!calm9());
 }
+function alignSign15(g,o){
+ const person=o.n>=6,el=$((person?'actor9-':'door9-')+o.n);
+ if(!el)return;
+ const x=o.x*g.width/1000-g.pan,edge=o.margin||0;
+ const hidden=x<-4||x>g.frameWidth+4;
+ el.classList.toggle('off15',hidden);
+ if(person)el.classList.toggle('crowd15',Math.abs(o.x-g.x)*g.width/1000<65);
+ const shift=hidden?0:Math.round(clamp9(x,edge,g.frameWidth-edge)-x);
+ if(shift!==o.shift){o.shift=shift;el.style.setProperty('--nudge15',shift+'px')}
+}
 function position9(g,moving=false){
  const player=$('me9');if(!player)return;
  setActor9(player,g.x,g.y,g.dir,moving);
  const off=clamp9(g.x/1000*g.width-g.frameWidth/2,0,Math.max(0,g.width-g.frameWidth));
  $('stage9').style.transform='translate3d('+(-off).toFixed(1)+'px,0,0)';
+ if(off!==g.pan){
+  g.pan=off;
+  if(!calm9())$('stage9').style.setProperty('--near15',clamp9((500-g.x)*.065,-24,24).toFixed(1)+'px');
+  g.doors.forEach(o=>alignSign15(g,o));
+ }
+ g.people.forEach(o=>alignSign15(g,o));
  const pet=$('pet9');
  if(pet){
   const gap=g.x-g.petX;
@@ -124,7 +140,12 @@ function position9(g,moving=false){
 }
 function resize9(){
  const g=game9;if(!g||!$('stage9'))return;
- g.width=$('stage9').clientWidth;g.frameWidth=$('eye9').clientWidth;position9(g);
+ g.width=$('stage9').clientWidth;g.frameWidth=$('eye9').clientWidth;g.pan=null;
+ for(const o of [...g.doors,...g.people]){
+  const el=$((o.n>=6?'actor9-':'door9-')+o.n);
+  o.margin=(el?.firstElementChild?.offsetWidth||120)/2+9;
+ }
+ position9(g);
 }
 function saveStreet9(g=game9){
  if(!g||g.a!==s.street.area||g.origin!==s.street)return;
@@ -187,7 +208,7 @@ function update9(g,dt){
    p.x+=p.dir*dt*31;
    if(p.x>=p.max||p.x<=p.min){p.dir*=-1;p.rest=1.7+Math.random()*2.3}
   }
-  setActor9($('actor9-'+p.n),p.x,p.y,p.dir,walk);
+  setActor9($('actor9-'+p.n),p.x,p.y,p.dir,walk);alignSign15(g,p);
  }
 }
 function run9(t){

@@ -1,8 +1,16 @@
-# Lingoverse v0.14.1 · Yaşayan İstanbul
+# Lingoverse v0.15.0 · Yaşayan İstanbul
 
 Lingoverse, İstanbul’da geçen hikâyeler ve kısa konuşmalarla başlangıç düzeyinde İngilizce çalışabileceğin bir web uygulaması.
 
 [İlk göreve başla](https://evrnkir.github.io/lingoverse/) · [Açık Dünya’da gez](https://evrnkir.github.io/lingoverse/#acik-dunya)
+
+## v0.15 · Meydan’da sohbet ve yeni sokak ayrıntıları
+
+- [Meydan](https://evrnkir.github.io/lingoverse/#meydan) bölümünde **Yazı yaz** ile bir konu seç. Örnek soruyu dinleyebilir, Türkçesini okuyabilir ve bir cümle başlangıcını taslağına ekleyebilirsin. Yazı, paylaşmayı onaylayana kadar tarayıcında kalır.
+- Bir yanıtın altındaki **Yanıtla** düğmesi, takma adı mesajının başına ekler. Bu yanıt herkese açıktır. Meydan açıkken sohbetler 20 saniyede bir kontrol edilir. Yeni yazıları görmek için çıkan düğmeye dokun.
+- **Açık Dünya** içinde saat düğmesiyle akşam ışıklarını ve yağmurlu sokakları dene. **Menü → Ayarlar → Animasyonlar** ile hareketi azaltabilirsin.
+- **Vapurdaki Mektup**, **Kayıp Mektup** ve Meydan’daki örnek sorular İngilizce ses dosyaları kullanır. Telefonda yeni replikler varsayılan olarak sessiz başlar. Hoparlör simgesine dokunarak dinle veya **Menü → Ayarlar → Yeni replikleri otomatik oynat** seçeneğini aç.
+- Bu sürüm v0.14.1 ile aynı Supabase tablolarını ve işlevlerini kullanır.
 
 ## v0.14 · Meydan
 
@@ -69,4 +77,4 @@ Arşivi açınca `index.html`, diğer JS ve CSS dosyaları, `assets/`, `city/` v
 
 ## Geliştirme
 
-`streets/` içinde `walk.js` hareketi ve bölge geçişlerini, `game.js` konuşmaları ve çantayı, `actors.js` karakterleri, `missions.js` ise görevleri içerir. `world.js` haritayı ve dolaşımı, `explore.js` konuşma adımlarını, `atlas.css` bu ekranların görünümünü yönetir. `walk-waves.js` yeni kayıtların dalga biçimlerini içerir. Ses dosyaları ve kartpostal çizimleri `city/` içindedir. `assets/` klasörü ders görsellerini, sesleri, yerel yazı tiplerini ve lisanslarını içerir. Oyun ve dersler API anahtarı veya derleme gerektirmez. İsteğe bağlı ortak Meydan akışı Supabase kullanır.
+`streets/` içinde `walk.js` hareketi ve bölge geçişlerini, `game.js` konuşmaları ve çantayı, `actors.js` karakterleri, `scenery.js` ve `scenery.css` sokağın ışıklarını ve hava efektlerini, `missions.js` ise görevleri içerir. `bogaz.css` ortak renkleri ve Meydan görünümünü düzenler. `world.js` haritayı ve dolaşımı, `explore.js` konuşma adımlarını, `atlas.css` bu ekranların görünümünü yönetir. `walk-waves.js` yeni kayıtların dalga biçimlerini içerir. Ses dosyaları ve kartpostal çizimleri `city/` içindedir. `assets/` klasörü ders görsellerini, sesleri, yerel yazı tiplerini ve lisanslarını içerir. Oyun ve dersler API anahtarı veya derleme gerektirmez. İsteğe bağlı ortak Meydan akışı Supabase kullanır.

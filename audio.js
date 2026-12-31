@@ -7,7 +7,9 @@ function volume(){water.volume=playing==='fragman'||taking||replaying?0:playing 
 function syncSound(){
  volume();
  document.querySelectorAll('[data-track]').forEach(el=>{
-  el.classList.toggle('playing',playing===el.dataset.track);
+  const active=playing===el.dataset.track;
+  el.classList.toggle('playing',active);
+  if(el.classList.contains('sound'))el.setAttribute('aria-pressed',String(active));
   if(el.classList.contains('trailer'))el.querySelector('span').textContent=playing==='fragman'?'Fragmanı durdur':'Fragmanı dinle';
  });
  document.querySelectorAll('[data-action="ambient"]').forEach(el=>{el.setAttribute('aria-pressed',amb);el.title=amb?'Vapur sesini kapat':'Vapur sesini aç'});
@@ -23,9 +25,11 @@ function stopAudio(){
  serial++;player.pause();mine.pause();replaying=false;playing='';syncSound();
  if($('selfListen'))$('selfListen').textContent='Kendini dinle';
 }
+// Bunlar Defterim'deki kelimelerden bağımsız kısa diyalog kayıtlarıdır.
+const hasClip=k=>recordings.has(k)||/^(?:letter[0-5]|parcel[0-7]|prompt[0-4])$/.test(k);
 function say(k,rate=s.speed){
  const song=/^song[0-2]$/.test(k);
- if(taking||(!recordings.has(k)&&k!=='fragman'&&!song))return;
+ if(taking||(!hasClip(k)&&k!=='fragman'&&!song))return;
  quiet();stopAudio();
  const seq=serial;
  const lessonListen=view==='lesson'&&unit().pos===3&&cue()===k&&!$('modal').open;
@@ -58,7 +62,7 @@ function say(k,rate=s.speed){
  }).catch(fail);
 }
 function speaker(k,label='Dinle'){
- return recordings.has(k)?`<button class="circle sound" data-action="audio" data-key="${k}" data-track="${k}" title="${label}" aria-label="${label}">${icon('sound',20)}</button>`:'';
+ return hasClip(k)?`<button type="button" class="circle sound" data-action="audio" data-key="${k}" data-track="${k}" title="${label}" aria-label="${label}">${icon('sound',20)}${icon('stop',16)}</button>`:'';
 }
 function wave(k){
  if(!waveData[k])return '';
@@ -119,5 +123,5 @@ function listenMine(){
  mine.onended=()=>{if(seq===serial)stopAudio()};
  mine.play().catch(()=>{if(serial===seq){stopAudio();studio(studioKey,'Bu kayıt açılamadı. Yeniden deneyebilirsin.')}});
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec?.state==='recording')rec.stop();stopMix();if(amb)toggleWater();stopAudio()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec?.state==='recording')rec.stop();if(typeof stopMix==='function')stopMix();if(amb)toggleWater();stopAudio()}});
 window.addEventListener('pagehide',clearTake);

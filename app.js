@@ -40,14 +40,19 @@ const storeKey='iskele-pre-a1-v1';
 function fresh(i){
  return {pos:0,max:0,solved:false,errors:0,firstTry:0,completions:0,lastScore:0,usedText:false,lastUsedText:false,order:shuffle(routes[i].steps[3].options)[0]};
 }
+// Önceki sürüm otomatik sesi herkese açık kaydediyordu. Dokunmatik
+// cihazlarda yeni tercih belirtilene kadar yalnızca Dinle ile başlat.
+const manualByDefault=matchMedia('(pointer: coarse)').matches ||
+ (navigator.maxTouchPoints>0 && matchMedia('(max-width: 900px)').matches);
 function initial(){
- return {street:freshStreet(),city:freshCity(),found:[],onAir:false,units:routes.map((_,i)=>fresh(i)),active:0,nick:'',goal:5,days:[],daily:{},words:[],review:{},difficult:[],effects:true,motion:true,auto:true,speed:1,planDays:[],introSeen:false,rewards:[],wardrobe:[],plan:null,stamps:[],walk:null,walkDays:[]};
+ return {street:freshStreet(),city:freshCity(),found:[],onAir:false,units:routes.map((_,i)=>fresh(i)),active:0,nick:'',goal:5,days:[],daily:{},words:[],review:{},difficult:[],effects:true,motion:true,auto:!manualByDefault,autoChosen:false,speed:1,planDays:[],introSeen:false,rewards:[],wardrobe:[],plan:null,stamps:[],walk:null,walkDays:[]};
 }
 function restore(){
  const blank=initial();
  try{
  const prev=JSON.parse(localStorage.getItem(storeKey));
  if(!prev)return blank;
+ if(manualByDefault&&prev.autoChosen!==true)prev.auto=false;
  if(!Array.isArray(prev.units)){
    for(const key of Object.keys(blank.units[0]))if(key in prev)blank.units[0][key]=prev[key];
    for(const k of ['words','days','difficult','review','speed','auto','motion','effects'])if(k in prev)blank[k]=prev[k];
@@ -123,7 +128,7 @@ function showProfile(){
 function settings(){
  openModal('Ayarlar',`<div class="setting"><label for="rate">Dinleme hızı</label><select id="rate"><option value="1" ${s.speed===1?'selected':''}>Normal</option><option value="0.75" ${s.speed===.75?'selected':''}>Yavaş</option></select></div>
  ${[['effects','Ses efektleri'],['motion','Animasyonlar'],['auto','Yeni replikleri otomatik oynat']].map(([k,t])=>`<div class="setting"><label for="${k}">${t}</label><input type="checkbox" id="${k}" ${s[k]?'checked':''}></div>`).join('')}
- <div class="setting"><label for="ambience">Vapur sesi</label><input type="checkbox" id="ambience" ${amb?'checked':''}></div><p class="noteText">İngilizce seslendirmeler, vapur sesi ve çizimler yapay zekâyla üretildi. Bazı ifadeler yalnızca yazılıdır.</p>
+ <div class="setting"><label for="ambience">Vapur sesi</label><input type="checkbox" id="ambience" ${amb?'checked':''}></div><p class="noteText">Otomatik oynatma kapalıyken repliği dinlemek için hoparlöre dokun. İngilizce seslendirmeler, vapur sesi ve çizimler yapay zekâyla üretildi. Bazı ifadeler yalnızca yazılıdır.</p>
  <div class="dataMenu"><h3>İlerlemeyi taşı</h3><p>Farklı bir adreste devam etmek için ilerlemeni indir ve orada bu dosyayı yükle.</p><div><button data-action="backup" class="secondary">İndir</button><button data-action="loadBackup" class="secondary">Dosyadan yükle</button><input type="file" hidden id="loadProgress" accept=".json,application/json"></div><p id="importError" role="alert"></p></div><button data-action="confirm" class="danger">İlerlemeyi sıfırla</button>`);
 }
 
@@ -152,12 +157,12 @@ function outcome(ok,title,detail,extra='',award=false){
 function response(){
  const a=step(),u=unit(),k=u.pos===3?cue():target();
  if(u.solved){
- const good=u.pos===3?`${phrases[absKey(k)][0]} · ${phrases[absKey(k)][1]}`:a.good;
+ const good=u.pos===3?`<span lang="en">${phrases[absKey(k)][0]}</span> · ${phrases[absKey(k)][1]}`:a.good;
  return outcome(true,u.errors?'Şimdi oldu!':'Doğru!',good,speaker(k,'Örnek cevabı dinle'),earned);
  }
  if(!feedback)return '';
  let extra=u.pos===3?`<button class="nudge" data-action="slow" data-key="${k}">${icon('listen',17)} Yavaş dinle</button>`:'';
- if(u.errors>=2)extra+=hint?`<div class="example"><b>${phrases[target()][0]} · ${phrases[target()][1]}</b>${speaker(k,'Örneği dinle')}</div>`:`<button class="nudge" data-action="example">${icon('bulb',17)} Örneği göster</button>`;
+ if(u.errors>=2)extra+=hint?`<div class="example"><b><span lang="en">${phrases[target()][0]}</span> · ${phrases[target()][1]}</b>${speaker(k,'Örneği dinle')}</div>`:`<button class="nudge" data-action="example">${icon('bulb',17)} Örneği göster</button>`;
  return outcome(false,'Bir daha dene',feedback,extra);
 }
 function mainAction(){
@@ -255,14 +260,14 @@ function askQuiz(){
  const phrase=phrases[k],hidden=listening&&!q.reveal&&!done;
  openModal(`${name} · ${q.index+1}/3`,`
  <p>${build?'Sözcüklere dokunarak cümleyi kur.':listening?'Dinle ve Türkçesini seç.':'Bu ifadenin Türkçesi hangisi?'}</p>
- <div class="sample">${build&&!done?'':speaker(k)}<b>${hidden?'Dinle':phrase[build&&!done?1:0]}</b>${hidden?'<button class="link" data-action="reveal">Metni aç</button>':''}</div>
+ <div class="sample">${build&&!done?'':speaker(k)}<b lang="${hidden||build&&!done?'tr':'en'}">${hidden?'Dinle':phrase[build&&!done?1:0]}</b>${hidden?'<button class="link" data-action="reveal">Metni aç</button>':''}</div>
  ${build?compose(q.tiles,q.tokens,done,true):`<div class="quizOptions">${q.opts.map(id=>`<button class="choice ${done?(id===k?'correct':id===q.guess?'wrong':''):''}" data-action="guess" data-key="${id}" ${done?'disabled':''}>${phrases[id][1]} ${done&&id===k?icon('check'):id===q.guess?icon('x'):''}</button>`).join('')}</div>`}
- ${done?`<div role="status">${outcome(ok,ok?'Doğru!':'Bu kez olmadı',`${phrase[0]} · ${phrase[1]}`)}</div><button id="qnext" class="primary wide" data-action="qnext">${q.index===2?'Sonucu gör':'Devam et'}</button>`:build?`<button class="primary wide" data-action="qcheck" ${q.tokens.length?'':'disabled'}>Kontrol et</button>`:''}`);
+ ${done?`<div role="status">${outcome(ok,ok?'Doğru!':'Bu kez olmadı',`<span lang="en">${phrase[0]}</span> · ${phrase[1]}`)}</div><button id="qnext" class="primary wide" data-action="qnext">${q.index===2?'Sonucu gör':'Devam et'}</button>`:build?`<button class="primary wide" data-action="qcheck" ${q.tokens.length?'':'disabled'}>Kontrol et</button>`:''}`);
  if(done){$('qnext').focus();react(ok?'hit':'miss',$('modal'))}
 }
 function guess(k){
  const q=quiz;if(!q||q.guess)return;
- if(q.kind==='listen'&&!q.played&&!q.reveal){$('modal').querySelector('.sample b').textContent='Önce dinle';say(q.key);return}
+ if(q.kind==='listen'&&!q.played&&!q.reveal){$('modal').querySelector('.sample b').textContent='Önce dinle';if(s.auto)say(q.key);return}
  if(q.kind==='build'){
   const a=checkSentence(stepOf(q.pool[q.index]),q.tokens.map(i=>q.tiles[i]).join(' '),q.pool[q.index]);
   k=a===true?q.key:'wrong';
@@ -346,6 +351,10 @@ document.addEventListener('change',e=>{
  const id=e.target.id;
  if(id==='rate'){s.speed=Number(e.target.value);player.playbackRate=s.speed;render()}
  if(['motion','effects','auto'].includes(id)){
+  if(id==='auto'){
+   s.autoChosen=true;
+   if(!e.target.checked)stopAudio();
+  }
   s[id]=e.target.checked;save();document.documentElement.classList.toggle('calm',!s.motion);
   if(id==='effects'){if(s.effects)soundEffect('pick');else quiet()}
  }

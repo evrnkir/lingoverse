@@ -65,7 +65,7 @@ function scene(tape=false){
  const label=listen||tape?hide?'Metni göster':'Metni gizle':showTr?'Çeviriyi gizle':'Çeviriyi göster';
  return `<section class="card scene"><div class="art"><img src="${art(tape?7:i)}" alt=""><span>${icon('pin',16)} ${location} · ${time}</span></div>
  <div class="deck"><div class="between"><b>${icon('bars',17)} ${tape?'Kaset '+pad(i+1):listen&&i===0?'Müşteri':who}</b><button class="speed" data-action="speed" aria-label="Ses hızını değiştir">${String(s.speed).replace('.',',')}×</button></div>
- <h2 class="${hide?'hiddenText':''}">${hide?'Dinle ve anlamı bul':p[0]}</h2>${!tape&&!listen&&showTr?`<p>${p[1]}</p>`:''}
+ <h2 lang="${hide?'tr':'en'}" class="${hide?'hiddenText':''}">${hide?'Dinle ve anlamı bul':p[0]}</h2>${!tape&&!listen&&showTr?`<p>${p[1]}</p>`:''}
  ${wave(key)}
  <div class="between"><button class="link" data-action="${tape?'showTape':'tr'}">${icon('tr',18)} ${label}</button>
  ${hide?`<button class="link" data-action="slow" data-key="${key}">${icon('listen',17)} Yavaş dinle</button>`:`<button class="link" data-action="studio" data-key="${key}">${icon('mic',17)} Ses provası</button>`}</div>
@@ -101,7 +101,7 @@ function tapePage(){
  return `${heading(`KASET ${pad(i+1)} / 07`,found(i)?'Harf bulundu':'Kayıttaki ipucu')}
  <div class="columns">${scene(true)}
  <section class="card stage tapeStage">
- ${found(i)?`<div class="result-top"><strong>${code[i]}</strong><div><span class="kicker">KASET ${pad(i+1)} · 5 LINGOCOIN</span><h2>${route().name}</h2></div></div><div class="sample"><div><b>${phrases[k][0]}</b><p>${phrases[k][1]}</p></div></div><p>${note}</p>
+ ${found(i)?`<div class="result-top"><strong>${code[i]}</strong><div><span class="kicker">KASET ${pad(i+1)} · 5 LINGOCOIN</span><h2>${route().name}</h2></div></div><div class="sample"><div><b lang="en">${phrases[k][0]}</b><p>${phrases[k][1]}</p></div></div><p>${note}</p>
  <div class="kicker">YAYININ ŞİFRESİ · ${s.found.length} / 7</div>${slots()}`:
  `<span class="kicker">GİZLİ HARF</span><h2>${ask}</h2><div class="choices">${opts.map((c,j)=>`<button class="choice ${guessNo===j?'wrong':''}" data-action="solve" data-key="${j}"><span class="letter">${guessNo===j?icon('x',16):'ABC'[j]}</span>${c}</button>`).join('')}</div>
  ${misses?outcome(false,'Tekrar dinle',misses>=2?phrases[k][1]:'Kaydı yavaşlatabilir veya metni açabilirsin.'):''}`}
@@ -111,7 +111,7 @@ function tapePage(){
 function solve(n){
  const i=s.active,t=stories[i];
  if(found(i)||!unit().completions)return;
- if(!tapeHeard&&!tapeText){say(t[4]);toast('Önce dinle veya metni göster.');return}
+ if(!tapeHeard&&!tapeText){if(s.auto)say(t[4]);toast('Önce dinle veya metni göster.');return}
  const ok=t[7]===n;
  if(ok){s.found.push(i);tapeText=true}else misses++;
  guessNo=n;trackDay(ok);review(t[4],ok);render();react(ok?'finish':'miss');
@@ -143,7 +143,7 @@ function tune(){
  const win=ready()&&freq===964;
  if(win&&!s.onAir){s.onAir=true;render();react('finish');$('announce').textContent='Karaköy yayınını buldun!'}
  say(sel[2]);
- $('signalResult').innerHTML=`<b>${phrases[sel[2]][0]}</b> · ${phrases[sel[2]][1]}<p>${!ready()?'Kasetlerdeki harfleri topladıktan sonra tekrar gel.':win?'Kayıp yayını buldun!':'İstasyonun adını yedi harfle karşılaştır.'}</p>`;
+ $('signalResult').innerHTML=`<b lang="en">${phrases[sel[2]][0]}</b> · ${phrases[sel[2]][1]}<p>${!ready()?'Kasetlerdeki harfleri topladıktan sonra tekrar gel.':win?'Kayıp yayını buldun!':'İstasyonun adını yedi harfle karşılaştır.'}</p>`;
 }
 let mixTimer,mixing=false,wasOn=false;
 const mixPool=[['hello','morning','evening'],['thirsty','menu','help'],['ordtea','ordcoffee','ordwater'],['here','enjoy','twenty','thirty','forty'],['thanks','night']];
@@ -161,7 +161,7 @@ function mixDesk(){
  if(!s.onAir)return;
  if(!s.mix)s.mix=mixPool.map(a=>a[0]);
  openModal('Kendi radyo oyunun',`<p>Beş replik seç ve diyaloğunu vapur sesi eşliğinde dinle. Diğer satırlar seçimine göre uyarlanır.</p>
- <div class="mixRows">${mixPool.map((items,i)=>`<label>${pad(i+1)}<select class="mixChoice" data-index="${i}" aria-label="${i+1}. replik">${items.map(k=>`<option value="${k}" ${s.mix[i]===k?'selected':''}>${phrases[absKey(k)][0]}</option>`).join('')}</select></label>`).join('')}</div>
+ <div class="mixRows">${mixPool.map((items,i)=>`<label>${pad(i+1)}<select class="mixChoice" data-index="${i}" aria-label="${i+1}. replik">${items.map(k=>`<option lang="en" value="${k}" ${s.mix[i]===k?'selected':''}>${phrases[absKey(k)][0]}</option>`).join('')}</select></label>`).join('')}</div>
  <button class="primary wide" data-action="mixPlay" id="mixPlay">${icon('bars',20)} Yayını dinle</button>`);
  save();
 }
@@ -202,7 +202,7 @@ function stats(){
  <section class="card deck"><h2>Tekrar takvimi</h2><div class="schedule">${list.length?list.map(k=>`<div class="between reviewrow"><b lang="en">${phrases[k][0]}</b><span>${s.review[k].due<=day()?'Bugün':s.review[k].due===day()+1?'Yarın':`${s.review[k].due-day()} gün sonra`}</span></div>`).join(''):'<p>Çalıştığın ifadeler burada görünür.</p>'}</div><button class="secondary wide" data-action="practice" data-key="quiz">Tekrara başla</button></section></aside></div>${strip()}`;
 }
 function entry(k){
- return `<article class="card entry">${speaker(k,phrases[k][0]+' ifadesini dinle')||`<button class="circle" data-action="studio" title="Ses provası" aria-label="${phrases[k][0]} için ses provası" data-key="${k}">${icon('mic',20)}</button>`}<div><h3 lang="en">${phrases[k][0]}</h3><p>${phrases[k][1]}</p></div><button class="circle bookmark" data-action="fav" data-key="${k}" aria-pressed="${s.words.includes(k)}" aria-label="${phrases[k][0]} kaydet">${icon('bookmark',20)}</button></article>`;
+ return `<article class="card entry" aria-labelledby="entry-${k}">${speaker(k,'İfadeyi dinle')||`<button class="circle" data-action="studio" title="Ses provası" aria-label="Ses provası" data-key="${k}">${icon('mic',20)}</button>`}<div><h3 id="entry-${k}" lang="en">${phrases[k][0]}</h3><p>${phrases[k][1]}</p></div><button class="circle bookmark" data-action="fav" data-key="${k}" aria-pressed="${s.words.includes(k)}" aria-label="İfadeyi kaydet">${icon('bookmark',20)}</button></article>`;
 }
 function entries(){
  const pool=filter==='all'?Object.keys(phrases):filter==='favs'?s.words:recordingsList;

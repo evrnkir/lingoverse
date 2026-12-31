@@ -194,7 +194,7 @@ function worldAction(a,k){
 }
 const wKey=e=>e.key.length>1?e.key:e.key.toLowerCase();
 addEventListener('keydown',e=>{
- if(view!=='world'||$('modal').open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(typeof view==='undefined'||view!=='world'||$('modal').open||e.ctrlKey||e.metaKey||e.altKey)return;
  const k=wKey(e);
  if(/^(Arrow(Up|Down|Left|Right)|[wasd])$/.test(k)){
   wKeys.add(k);e.preventDefault();wRun();
@@ -202,7 +202,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>wKeys.delete(wKey(e)));
 addEventListener('blur',()=>wKeys.clear());
-addEventListener('resize',()=>{if(view==='world')wScrollToMe()});
+addEventListener('resize',()=>{if(typeof view!=='undefined'&&view==='world')wScrollToMe()});
 
 
 function resetWalk(){

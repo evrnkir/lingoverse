@@ -88,8 +88,8 @@ function city(){
  <div class="wrap cityInner">
   ${missionIntro()}
   <button class="clockFace" data-action="times" title="Saat, yağmur ve vapur sesi" aria-haspopup="dialog">${icon(id===3?'moon':'sun',18)} ${tag} <i></i><span id="clockText">${timeLabel()}</span> ${icon('down',15)}</button>
-  <button class="teaPhrase" data-action="audio" data-key="teap" data-track="teap" aria-label="Dinle. Tea, please. Çay, lütfen.">
-   <span>${icon('sound',19)}</span><span><b lang="en">Tea, please.</b><small>Çay, lütfen.</small></span>
+  <button class="teaPhrase" data-action="audio" data-key="teap" data-track="teap">
+   <span>${icon('sound',19)}</span><span><span class="sr-only">Dinle. </span><b lang="en" translate="no">Tea, please.</b><small>Çay, lütfen.</small></span>
   </button>
  </div></section>
  <div class="wrap homeContent urban">${planCard()}${Meydan.invite()}${cityNote()}</div>`;
@@ -212,7 +212,7 @@ function mission(){
  return `${closePage(label.toLocaleUpperCase('tr')+' · GÜNLÜK GÖREV',title)}
  <div class="columns"><section class="card scene"><div class="art"><img src="city/city${img}.webp" alt=""><span>${icon('clock',16)} ${label}</span></div>
  <div class="deck"><div class="between"><b>${icon('listen',19)} Dinleme</b><button class="speed" data-action="speed">${s.speed===1?'1':'0,75'}×</button></div>
- <h2>${q.show||q.won?en:'Ne duydun?'}</h2>${wave(step.key)}
+ <h2 lang="${q.show||q.won?'en':'tr'}">${q.show||q.won?en:'Ne duydun?'}</h2>${wave(step.key)}
  <div class="between"><button class="link" data-action="taskText">${icon('words',17)} ${q.show?'Metni gizle':'Metni göster'}</button><button class="link" data-action="slow" data-key="${step.key}">${icon('listen',18)} Yavaş dinle</button></div>
  </div></section><section class="card stage"><div class="stageHead between"><span>${icon('flag',18)} ${q.n+1} / 3</span>${timeDone(q.i,q.d)&&!q.bonus?'Tekrar':money('+10')}</div>
  <div class="track"><div style="width:${(q.n+Number(q.won))*100/3}%"></div></div>

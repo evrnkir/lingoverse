@@ -173,7 +173,7 @@ function exploreAction(a,k){
  if(a==='xshow'){q.show=!q.show;render();return}
  if(a==='xpick'&&!stage){
   if(!q.heard&&!q.show){
-   say(xQ(n));toast('Önce dinle veya metni göster.');return;
+   if(s.auto)say(xQ(n));toast('Önce dinle veya metni göster.');return;
   }
   if(i!==0){
    q.wrong=i;q.miss[0]=true;review(xQ(n),false);trackDay(false);

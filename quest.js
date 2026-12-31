@@ -13,24 +13,31 @@ const steps=[
 ];
 let n=0;try{n=Math.min(6,Math.max(0,Number(localStorage.getItem(key))||0))}catch{}
 const store=()=>{try{localStorage.setItem(key,n)}catch{}};
-const say=t=>{if(!window.speechSynthesis||s.effects===false)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)};
 const bar=document.createElement('div'),mark=document.createElement('button');
 bar.className='qBar';mark.className='qMark';
 [bar,mark].forEach(el=>['pointerdown','pointerup','click'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation())));
 let active=false;
 const near=()=>{const [x,y]=steps[n],g=game9||s.street;return Math.hypot(g.x-x,(g.y-y)*.38)<70};
 
+function audioLine(i,en,tr){
+ return `<div class="mPrompt audioLine"><div><b lang="en">${en}</b><small>${tr}</small></div>${speaker('parcel'+i,'Repliği dinle')}</div>`;
+}
+function playStep(i){stopAudio();if(s.auto)say('parcel'+i)}
 function talk(){
  const [,,,,story,en,tr,good,bad]=steps[n],ways=[[good,1],[bad,0]];
  if(Math.random()<.5)ways.reverse();
- openModal('Kayıp Mektup',`<p>${story}</p><p><b lang="en">${en}</b><br><small>${tr}</small></p>${ways.map(([a,ok])=>`<button class="secondary wide" data-q="${ok}" lang="en">${a}</button>`).join('')}<p id="qNote" role="status"></p>`);
- say(en);
+ openModal('Kayıp Mektup',`<p>${story}</p>${audioLine(n,en,tr)}${ways.map(([a,ok])=>`<button class="secondary wide" data-q="${ok}" lang="en">${a}</button>`).join('')}<p id="qNote" role="status"></p>`);
+ playStep(n);
  $('modal').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
   if(b.dataset.q!=='1'){$('qNote').textContent='Bu cevap duruma uymuyor. Bir daha dene.';return}
   n++;store();
-  if(n!==3&&n!==6){$('modal').close();if(n===2){toast('He is near the ferry. · Vapurun yanında.');say('He is near the ferry.')}return}
-  openModal('Görev tamamlandı','<p><b lang="en">Thank you! My daughter is coming!</b><br>Teşekkürler! Kızım geliyor!</p>');
-  say('Thank you! My daughter is coming!');active=false;reward(n===3?'mektup':'hediye');
+  if(n===2){
+   openModal('Büfecinin ipucu',audioLine(6,'He is near the ferry.','Vapurun yanında.')+'<button class="primary wide" data-action="close">Sokağa dön</button>');
+   playStep(6);return;
+  }
+  if(n!==3&&n!==6){$('modal').close();return}
+  openModal('Görev tamamlandı',audioLine(7,'Thank you! My daughter is coming!','Teşekkürler! Kızım geliyor!'));
+  playStep(7);active=false;reward(n===3?'mektup':'hediye');
  });
 }
 function act(){

@@ -13,6 +13,8 @@ function backupState(data){
  dst.active=int(data.active,6);
  dst.goal=flag(data.goal,[3,5,10,15]);dst.speed=flag(data.speed,[1,.75]);
  for(const k of ['effects','motion','auto','onAir'])dst[k]=bool(data[k]);
+ dst.autoChosen=data.autoChosen===true;
+ if(manualByDefault&&!dst.autoChosen)dst.auto=false;
  if(typeof data.nick!=='string'||data.nick.length>24)bad();
  dst.nick=data.nick;
  dst.units=list(data.units,7,(v,j)=>{

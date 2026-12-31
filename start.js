@@ -117,7 +117,7 @@ function openStories(){
  $('modal').className='storyPicker';
 }
 function planCard(){
- if(!s.street.done.length)return '<p class="dayLock">İlk görevini bitirince günün planı açılır.</p>';
+ if(!s.street.done.length)return '<p class="dayLock">'+icon('lock',16)+' İlk görevini bitirince günün planı açılır.</p>';
  const p=planToday(),i=timeNow(),person=sceneTarget();
  const list=[
   ['lesson','street','compass','Açık Dünya','Sokaklarda gez ve konuş','streets/'+districts[s.street.area].file+'.webp'],
