@@ -34,9 +34,11 @@ function wallet(){
  <button class="primary wide" data-action="shop">${icon('bag')} Mağazayı aç</button>`);
 }
 function cityNav(){
- const section=({encounter:'city',mission:'city',tape:'home',radio:'home',lesson:'home',object:'room',world:'explore'})[view]||view;
- $('nav').innerHTML=[['city','city','Şehir'],['street','streets','Açık Dünya'],['home','tape','Dersler'],['explore','map','Keşfet'],['room','room','Odam'],['practicePage','bars','Pratik'],['words','book','Defterim']].map(([a,ic,name])=>`<button data-action="${a}" ${a===section?'aria-current="page"':''}>${icon(ic,19)}${name}</button>`).join('');
- $('profile').innerHTML=`<button class="cash" title="Lingocoin hesabı" data-action="wallet" aria-label="${coins()} Lingocoin">${money(coins())}</button><button class="streak" data-action="stats" title="İlerlemem" aria-label="İlerlemem, ${streak()} günlük seri">${icon('fire',21)} ${streak()}<span>gün</span></button><button class="circle" aria-label="Ayarlar" data-action="settings">${icon('settings',22)}</button><button class="avatar" aria-label="Profilim" data-action="profile">${s.nick?escapeHtml([...s.nick][0].toLocaleUpperCase('tr')):icon('user',22)}</button>`;
+ const section=({encounter:'city',mission:'city',tape:'home',radio:'home',lesson:'home'})[view]||view;
+ const links=[['city','room','Ana sayfa'],['street','compass','Açık Dünya'],['home','book','Dersler'],['practicePage','bars','Pratik']];
+ const active=links.some(([a])=>a===section)?section:'directory';
+ $('nav').innerHTML=[...links,['directory','grid','Menü']].map(([a,ic,name])=>`<button data-action="${a}" ${a===active?'aria-current="page"':''} ${a==='directory'?'aria-haspopup="dialog"':''}>${icon(ic,19)}<span>${name}</span></button>`).join('');
+ $('profile').innerHTML=`<button class="cash" title="Lingocoin hesabı" data-action="wallet" aria-label="${coins()} Lingocoin">${money(coins())}</button><button class="streak" data-action="stats" title="İlerlemem" aria-label="İlerlemem, ${streak()} günlük seri">${icon('fire',21)} ${streak()}<span>gün</span></button><button class="avatar" aria-label="Profilim" title="Profilim" data-action="profile">${s.nick?escapeHtml([...s.nick][0].toLocaleUpperCase('tr')):icon('user',22)}</button>`;
 }
 function jumpTo(a){
  if($('modal').open){skipClose=true;stopMix();clearTake();quiz=null;$('modal').close()}
@@ -48,7 +50,8 @@ const timeNow=()=>previewTime<0?period(new Date().getHours()):previewTime;
 const timeLabel=()=>{const n=new Date();return previewTime<0?pad(n.getHours())+'.'+pad(n.getMinutes()):['08.00','13.00','18.00','22.00','02.00'][previewTime]};
 const timeDone=(idx,d=day())=>cityData().tasks.includes(d*5+idx);
 function timesMenu(){
- openModal('İstanbul’un saatleri',`<p>Manzara cihazının saatine göre değişir. Başka bir vakit seçip o saatlerdeki görevi de yapabilirsin.</p>
+ openModal('İstanbul’da saat ve hava',`<div class="cityWeather"><button class="ambience" data-action="rain" aria-pressed="${cityData().rain}">${icon('rain',19)} Yağmur</button><button class="ambience" data-action="ambient" aria-pressed="${amb}">${icon('mute',18)}${icon('sound',18)} Vapur sesi</button></div>
+ <p>Seçtiğin vakte göre manzara ve “Dinle ve seç” soruları değişir.</p>
  <button class="choice ${previewTime<0?'chosen':''}" data-action="time" data-key="-1">${icon('clock')} Cihaz saatini kullan</button>
  <div class="choices">${times.map(([label,art,title],i)=>`<button class="choice timePick ${previewTime===i?'chosen':''}" data-action="time" data-key="${i}"><img src="city/city${art}.webp" alt=""><span>${label}<small>${title}</small></span>${timeDone(i)?icon('check'):money(10)}</button>`).join('')}</div>`);
 }
@@ -79,21 +82,17 @@ function personTile(c,i){
  <span class="playRing">${icon('play',16)}</span></button>`;
 }
 function city(){
- const u=cityData(),i=timeNow(),[tag,id,title]=times[i],done=timeDone(i);
+ const i=timeNow(),[tag,id]=times[i];
  displayedTime=i;displayedDate=day();
  return `<section class="cityHero">${scenery(id)}
- <div class="wrap cityInner"><div class="cityIntro">
- <button class="clockFace" data-action="times" title="Vakit seç">${icon(id===3?'moon':'sun',20)} <span>${tag.toLocaleUpperCase('tr')}</span><i></i><span id="clockText">${timeLabel()}</span> ${previewTime<0?'':'· ÖNİZLEME'} ${icon('down',16)}</button>
- <h1>Yaşayan <em>İstanbul</em></h1>
- <p>İstanbul sokaklarında İngilizce öğren. Kafede sipariş ver, yeni insanlarla tanış ve Galata’nın yolunu aç.</p>
- <div class="heroActions"><button class="primary" data-action="street">${icon('streets',20)} Açık dünyaya gir</button>${isNewPlayer()?`<button class="secondary atlasLaunch" data-action="startFirst">${icon('play',17)} İlk ders</button>`:`<button class="secondary atlasLaunch" data-action="task" data-key="${i}" title="${title}">${icon(done?'check':'play',17)} ${done?'Görevi tekrarla':(i===4?'Gece':tag)+' görevi'}</button>`}</div>
- <div class="heroMap9"><button class="link" data-action="world">${icon('map',17)} Haritayı keşfet</button><button class="link" data-action="intro">${icon('info9',17)} Nasıl oynanır?</button></div></div>
- <div class="cityWeather"><button class="ambience" data-action="rain" aria-pressed="${u.rain}">${icon('rain',19)} Yağmur</button><button class="ambience" data-action="ambient" aria-pressed="${amb}">${icon('mute',18)}${icon('sound',18)} Vapur sesi</button></div></div></section>
- <div class="wrap homeContent urban">${planCard()}${cityNote()}<div class="between sectionTitle"><h2>Sokak hikâyeleri</h2><button class="link" data-action="memories">${icon('album',19)} Anılarım <span>${endingCount()}/18</span></button></div>
- <div class="castGrid">${cast.map(personTile).join('')}</div>
- <div class="places"><button class="spot" data-action="room"><img src="city/loft.webp" alt=""><span><small>${icon('room',17)} Odam</small><b>Boğaz manzarası</b><span>${u.owned.length} / 6 eşya</span></span></button>
- <button class="spot" data-action="times"><img src="city/city${id}.webp" alt=""><span><small>${icon('clock',16)} Günlük görevler</small><b>${title}</b><span>${times.filter((v,j)=>timeDone(j)).length} / 5 görev</span></span></button></div>
- <div class="between sectionTitle"><h2>Kısa pratik</h2><button class="link" data-action="stats">${icon('graph',18)} İlerlemem</button></div>${practiceCards()}</div>`;
+ <div class="wrap cityInner">
+  ${missionIntro()}
+  <button class="clockFace" data-action="times" title="Saat, yağmur ve vapur sesi" aria-haspopup="dialog">${icon(id===3?'moon':'sun',18)} ${tag} <i></i><span id="clockText">${timeLabel()}</span> ${icon('down',15)}</button>
+  <button class="teaPhrase" data-action="audio" data-key="teap" data-track="teap" aria-label="Dinle. Tea, please. Çay, lütfen.">
+   <span>${icon('sound',19)}</span><span><b lang="en">Tea, please.</b><small>Çay, lütfen.</small></span>
+  </button>
+ </div></section>
+ <div class="wrap homeContent urban">${planCard()}${cityNote()}</div>`;
 }
 
 let friend=0,trans=false,badPick=-1,newEnd=false;
@@ -111,7 +110,7 @@ function currentLine(){
  return cast[friend].id+(scene.end>=0?scene.end+4:scene.path+1);
 }
 const closePage=(kicker,title,back='city')=>`<div class="heading between">
- <div><div class="kicker">${kicker}</div><h1>${title}</h1></div><button class="circle" data-action="${back}" aria-label="${back==='city'?'Şehre dön':back==='world'?'Haritaya dön':'Odama dön'}">${icon('x',24)}</button></div>`;
+ <div><div class="kicker">${kicker}</div><h1>${title}</h1></div><button class="circle" data-action="${back}" aria-label="${back==='city'?'Ana sayfaya dön':back==='world'?'Haritaya dön':'Odama dön'}">${icon('x',24)}</button></div>`;
 function dialogue(key){
  const [en,tr]=phrases[key];
  return `<div class="between"><strong class="speakerName">${icon('bars',20)} ${cast[friend].name}</strong>
@@ -149,7 +148,7 @@ function encounter(){
   content=`<div class="keepsake"><span class="result-top">${icon('album',18)} ${newEnd?'Yeni anı':'Anı defterinde'} ${newEnd?money('+10'):''}</span>
   <h3>${title}</h3><p>${summary}</p>${friend===1?playTune(x.path):''}</div>
   <div class="actions"><button class="link" data-action="restartMeet">${icon('retry',18)} Farklı bir son</button>
-  <button class="primary" data-action="${wFromMap?'world':'city'}">${wFromMap?'Haritaya dön':'Şehre dön'}</button></div>`;
+  <button class="primary" data-action="${wFromMap?'world':'city'}">${wFromMap?'Haritaya dön':'Ana sayfaya dön'}</button></div>`;
  }
  const last=rec[rec.length-1];
  return `${closePage(c.where.toLocaleUpperCase('tr')+' · SOKAK HİKÂYELERİ',c.title,wFromMap?'world':'city')}
@@ -220,7 +219,7 @@ function mission(){
  <h2 id="taskFocus" tabindex="-1">${finish?'Görev tamamlandı':'Duyduğun ifadenin anlamı ne?'}</h2><p>${finish?'İlk denemede '+q.first+' / 3 doğru.':desc}</p>
  ${finish?'':`<div class="choices">${step.opts.map((k,j)=>`<button class="choice ${q.won&&k===step.key?'correct':q.wrong===k?'wrong':''}" data-action="taskPick" data-key="${k}" ${q.won?'disabled':''}><span class="letter">${'ABC'[j]}</span>${phrases[k][1]}</button>`).join('')}</div>`}
  ${q.won?outcome(true,finish?(q.bonus?'10 Lingocoin kazandın!':'Tekrarı bitirdin.'):'Doğru!',en+' · '+tr):q.wrong?outcome(false,'Bir daha dinle','“'+phrases[q.wrong][0]+'” seçtin. İstersen metni açarak karşılaştır.'):''}
- <div class="actions">${finish?'<button class="link" data-action="room">Odama git</button><button class="primary" data-action="city">Şehre dön</button>':q.won?'<button class="primary" data-action="taskNext">Devam et</button>':'<button class="link" data-action="audio" data-key="'+step.key+'">Tekrar dinle</button>'}</div></section></div>`;
+ <div class="actions">${finish?'<button class="link" data-action="room">Odama git</button><button class="primary" data-action="city">Ana sayfaya dön</button>':q.won?'<button class="primary" data-action="taskNext">Devam et</button>':'<button class="link" data-action="audio" data-key="'+step.key+'">Tekrar dinle</button>'}</div></section></div>`;
 }
 function pickTask(k){
  const q=task,step=q.rounds[q.n];

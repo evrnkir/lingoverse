@@ -40,18 +40,29 @@ function customize9(){
 function help9(){
  openModal('Açık dünyada gez',`<div class="manual9">
  <p><b>Yürü.</b> Zemine dokun veya WASD ve yön tuşlarını kullan. Telefonda yön düğmelerine basılı tutabilirsin.</p>
- <p><b>Tanış.</b> Bir dükkâna ya da kişiye dokun. Karakterin yanına yürür ve konuşma açılır. Kendin yürürsen yakında E’ye bas.</p>
+ <p><b>Konuş.</b> Bir dükkâna ya da kişiye dokun. Karakterin oraya yürüyünce konuşma açılır. Alttaki turuncu düğme seni göreve götürür.</p>
  <p><b>Keşfet.</b> İki farklı ana görevle Çarşı’yı, beş görevle Galata’yı aç. Üstteki semt adına dokunarak yolculuk et. G ile görev listeni aç.</p>
  <p><b>İz sür.</b> Kaldırımdaki kediyi bul. Sonraki ipucunu çantanda ara. Yürürken çıkan sürprizlere de göz at.</p>
  </div><button class="primary wide" data-action="close">Anladım</button>`);
+}
+// Keep a checkpoint per unfinished main conversation, newest first.
+// Save the next unanswered prompt as soon as an answer is accepted.
+function rememberRound9(n,step){
+ if(n>=12||solved9(n))return;
+ const t=s.street;
+ t.pending=t.pending.filter(entry=>entry.n!==n);
+ if(step<streetJobs[n].steps.length)t.pending.unshift({n,step});
+ game9.repaint=true;
 }
 function startConversation9(n){
  if(!game9||!streetJobs[n]||$('modal').open)return;
  if(n<15&&jobArea(n)!==s.street.area)return;
  if(n>=12&&n<15&&(solved9(n)||(n>12&&!solved9(n-1))))return;
  stopMove9();stopAudio();position9(game9);
- convo9={n,job:streetJobs[n],i:0,errors:0,award:false,unlock:null};
- prepareRound9();
+ const i=s.street.pending.find(entry=>entry.n===n)?.step??0;
+ convo9={n,job:streetJobs[n],i,errors:0,award:false,unlock:null};
+ rememberRound9(n,i);
+ save();prepareRound9();
 }
 const phraseParts9=key=>phrases[key][0].replace(/[?.,!]/g,'').split(' ');
 function prepareRound9(){
@@ -59,7 +70,7 @@ function prepareRound9(){
  const parts=phraseParts9(step.choices[0]);
  let bank=shuffle(parts);
  if(bank.join(' ')===parts.join(' '))bank.push(bank.shift());
- Object.assign(q,{step,parts,bank,picks:[],order:shuffle(step.choices),wrong:'',hint:false,show:false,pass:false,missed:false});
+ Object.assign(q,{step,parts,bank,picks:[],order:shuffle(step.choices),wrong:'',hint:false,show:false,pass:false,missed:false,assisted:false,attempts:0});
  renderRound9();
  if(s.auto&&recordings.has(step.line))say(step.line);
 }
@@ -76,7 +87,7 @@ function answerBlock9(q){
  if(pass){
   const last=q.i===q.job.steps.length-1;
   const target=last?next9():undefined;
-  return `<div class="answer9" role="status"><div class="between"><b>${icon('check',18)} ${last?'Görev tamamlandı':'Doğru cevap'}</b>${q.award?money('+5'):''}</div>
+  return `<div class="answer9" role="status"><div class="between"><b><span class="reward">${icon('check',18)}</span> ${last?'Görev tamamlandı':'Doğru cevap'}</b>${q.award?money('+5'):''}</div>
   <strong lang="en">${phrases[correct][0]}</strong><p>${phrases[correct][1]}</p>
   <div class="listen9">${speaker(correct,'Cevabı dinle')}
   <button class="link" data-action="st-save">${icon('bookmark',16)} ${s.words.includes(correct)?'Defterimde':'Defterime ekle'}</button></div></div>
@@ -88,43 +99,61 @@ function answerBlock9(q){
     q.n===5?`<button data-action="audio" data-track="song1" data-key="song1" class="primary">Plağı dinle</button>`:
     q.n===3?`<button data-action="st-look" class="primary">Atkıyı dene</button>`:
     q.n>=12||target===undefined?`<button data-action="st-bag" class="primary">Çantam</button>`:
-    `<button class="primary" data-action="st-target" data-key="${target}">Sıradaki görev ${icon('arrow9',16)}</button>`}</div>`:
+    `<button class="primary" data-action="st-target" data-key="${target}">${target===1?'Pembe Köşk’e git':'Sıradaki görev'} ${icon('arrow9',16)}</button>`}</div>`:
   `<button class="primary wide" data-action="st-next">Devam et ${icon('arrow9',16)}</button>`}`;
  }
- const m=step.build?`<div class="compose ${wrong?'missed':''}"><div class="line">${q.picks.map((i,j)=>`<button class="word" data-action="st-back" data-key="${j}" lang="en">${q.bank[i]} ${icon('x',13)}</button>`).join('')||'<span>Sözcükleri sırayla seç.</span>'}</div>
- <div class="bank">${q.bank.map((v,i)=>`<button class="word ${wrong===String(i)?'wrong':''}" lang="en" data-action="st-part" data-key="${i}" ${q.picks.includes(i)?'disabled':''}>${v}</button>`).join('')}</div></div>`:
- `<div class="choices">${q.order.map((k,i)=>`<button class="choice ${wrong===k?'wrong':''}" data-action="st-answer" data-key="${k}"><span class="letter">${wrong===k?icon('x',16):'ABC'[i]}</span><span lang="en">${phrases[k][0]}</span></button>`).join('')}</div>`;
- const msg=wrong?`<div role="status" class="tip9 error9"><b>${step.build?'Sıralamayı kontrol et.':'Tekrar dene.'}</b> ${step.tip}</div>`:
- q.hint?`<div class="tip9">${step.tip}</div>`:'';
- return `<div class="prompt9">${step.goal}</div>${m}${msg}
- <button class="link guide9" data-action="st-tip">${icon('bulb',17)} ${q.hint?'İpucunu gizle':'İpucu al'}</button>`;
+ const m=step.build?wordBoard9(q):
+ `<div class="choices">${q.order.map((k,i)=>`<button class="choice ${wrong===k?'wrong':''}" data-action="st-answer" data-key="${k}">
+  <span class="letter">${wrong===k?icon('x',16):'ABC'[i]}</span><span lang="en">${phrases[k][0]}${q.show||wrong===k?`<small lang="tr">${phrases[k][1]}</small>`:''}</span>
+ </button>`).join('')}</div>`;
+ const example=step.build?`Sıradaki sözcük <b lang="en">${q.parts[q.picks.length]}</b>.`:`Şimdi <b lang="en">“${phrases[correct][0]}”</b> cevabını dene.`;
+ const msg=wrong?`<div role="status" class="tip9 error9">${q.attempts>=2?example:step.tip}</div>`:
+  q.hint?`<div role="status" class="tip9">${step.tip}</div>`:'';
+ return `<div class="prompt9">${step.goal}${q.show&&step.build?`<small>“${phrases[correct][1]}”</small>`:''}</div>${m}${msg}
+ <div class="clues9">
+  <button class="link" data-action="st-tr" aria-pressed="${q.show}">${icon('tr',18)} ${q.show?'Türkçeyi gizle':'Türkçe'}</button>
+  <button class="link" data-action="st-tip" aria-pressed="${q.hint}">${icon('bulb',17)} ${q.hint?'İpucunu gizle':'İpucu'}</button>
+ </div>`;
+}
+function wordBoard9(q){
+ const pos=q.picks.length;
+ return `<div class="compose ${q.wrong?'missed':''}">
+ <div class="wordHelp9"><span>Sözcükleri sırayla seç.</span><span>${pos} / ${q.parts.length}</span></div>
+ <div class="line" aria-label="Cevabın">${q.parts.map((_,j)=>j<pos?
+  `<button class="word" data-action="st-back" data-key="${j}" lang="en" title="Buradan geri al">${q.bank[q.picks[j]]} ${icon('x',13)}</button>`:
+  `<span aria-hidden="true" class="gap9 ${pos===j?'here9':''}">${j+1}</span>`).join('')}</div>
+ <div class="bank">${q.bank.map((v,i)=>`<button class="word ${q.wrong===String(i)?'wrong':''}" lang="en" data-action="st-part" data-key="${i}" ${q.picks.includes(i)?'disabled':''}>${v}</button>`).join('')}</div></div>`;
 }
 function renderRound9(effect){
  const q=convo9,modal=$('modal'),k=q.step.line;
+ const toggle=document.activeElement?.dataset?.action;
  const progress=q.job.steps.map((_,i)=>`<i class="${i<q.i||q.pass&&i===q.i?'done9':i===q.i?'on9':''}"></i>`).join('');
  modal.className='conversation9';
  modal.innerHTML=`<button class="circle exit9" data-action="close" aria-label="Sokağa dön" title="Sokağa dön">${icon('x',22)}</button>
  ${roundHero9(q)}<section class="script9"><div class="between"><span class="kicker">ADIM ${q.i+1} / ${q.job.steps.length}</span><div class="meter9">${progress}</div></div>
  <div class="line9">${speaker(k,'Repliği dinle')}<div><strong lang="en">${phrases[k][0]}</strong>${q.show||q.pass?`<p>${phrases[k][1]}</p>`:''}</div>
- ${q.pass?'':`<button class="circle" data-action="st-tr" aria-pressed="${q.show}" title="Türkçeyi göster" aria-label="Türkçeyi göster">${icon('tr',19)}</button>`}</div>
+ </div>
  ${answerBlock9(q)}</section>`;
  if(!modal.open)modal.showModal();
  syncSound();modal.scrollTop=0;
  if(effect)react(effect,modal);
  if(effect==='miss')modal.querySelector('.error9')?.scrollIntoView({block:'nearest'});
- const focus=modal.querySelector(q.pass?'[data-action="st-next"],.duet9 .primary':'.choice:not(.wrong),.bank .word:enabled');
+ const keep=['st-tr','st-tip','st-save'].includes(toggle)&&modal.querySelector('[data-action="'+toggle+'"]');
+ const focus=keep||modal.querySelector(q.pass?'[data-action="st-next"],.duet9 .primary':'.choice:not(.wrong),.bank .word:enabled');
  focus?.focus({preventScroll:true});
+ if(keep&&!q.pass)keep.scrollIntoView({block:'nearest'});
 }
 function resolve9(right,key){
  const q=convo9,answer=q.step.choices[0];
  if(q.pass)return;
  trackDay(right);
  if(!right){
-  q.wrong=String(key);q.missed=true;q.errors++;
+  q.wrong=String(key);q.missed=true;q.errors++;q.attempts++;
   review(answer,false);save();renderRound9('miss');return;
  }
- q.pass=true;q.wrong='';review(answer,!q.missed&&!q.hint);
+ q.pass=true;q.wrong='';review(answer,!q.missed&&!q.assisted);
  const last=q.i===q.job.steps.length-1;
+ rememberRound9(q.n,q.i+1);
  if(last){
   const before=total9();
   if(!solved9(q.n)){
@@ -151,6 +180,9 @@ function streetAction9(action,k){
  switch(action){
  case 'st-travel':travel9();break;
  case 'st-help':help9();break;
+ case 'st-tools':
+  openModal('Oyun araçları',`<div class="menuList">${[['st-look','coat','Karakterim'],['st-bag','pack','Çantam'],['st-help','info9','Nasıl oynanır?']].map(([a,ic,label])=>`<button data-action="${a}"><span>${icon(ic,21)}</span>${label}${icon('forward',17)}</button>`).join('')}</div>`);
+  break;
  case 'st-weather':weatherMenu9();break;
  case 'st-light':streetLight=i;syncClimate9();weatherMenu9();break;
  case 'st-sky':s.street.weather=i;syncClimate9();save();weatherMenu9();break;
@@ -167,13 +199,17 @@ function streetAction9(action,k){
  case 'st-apply':
   if(draft9){s.street.look=draft9.slice();save();g.repaint=true;$('modal').close();soundEffect('hit')}
   break;
- case 'st-use':interact9();break;
+ case 'st-use':
+  if(k==='zones')travel9();
+  else if(k==='stop'||k===undefined)interact9();
+  else goto9(i);
+  break;
  case 'st-target':goto9(i);break;
  case 'st-event':if(g.encounter!==null)startConversation9(g.encounter);break;
  case 'st-next':
   if(q?.pass&&q.i<q.job.steps.length-1){stopAudio();q.i++;prepareRound9()}break;
  case 'st-tr':q.show=!q.show;renderRound9();break;
- case 'st-tip':q.hint=!q.hint;q.wrong='';renderRound9();break;
+ case 'st-tip':q.assisted=true;q.hint=!q.hint;q.wrong='';renderRound9();break;
  case 'st-inspect':stopAudio();inspect9(-1);break;
  case 'st-object':inspect9(i);break;
  case 'st-resume':renderRound9();break;
@@ -191,7 +227,7 @@ function streetAction9(action,k){
  case 'st-part':
   if(!q||q.pass||!q.step.build||!q.bank[i]||q.picks.includes(i))break;
   if(q.bank[i]!==q.parts[q.picks.length]){resolve9(false,i);break}
-  q.picks.push(i);q.wrong='';
+  q.picks.push(i);q.wrong='';q.attempts=0;
   if(q.picks.length===q.parts.length)resolve9(true,i);
   else{renderRound9();soundEffect('pick')}
   break;

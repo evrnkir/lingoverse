@@ -1,15 +1,23 @@
-# Lingoverse v0.9 · Yaşayan İstanbul
+# Lingoverse v0.9.1 · Yaşayan İstanbul
 
 Lingoverse, İstanbul’da geçen hikâyeler ve kısa konuşmalarla başlangıç düzeyinde İngilizce çalışabileceğin bir web uygulaması.
 
-[Açık Dünya’da oyna](https://evrnkir.github.io/lingoverse/#acik-dunya) · [Şehre git](https://evrnkir.github.io/lingoverse/)
+[İlk göreve başla](https://evrnkir.github.io/lingoverse/) · [Açık Dünya’da gez](https://evrnkir.github.io/lingoverse/#acik-dunya)
+
+## v0.9.1 · İlk konuşman
+
+1. Ana sayfadaki **İlk göreve başla** düğmesi seni İskele Kafe’ye götürür. Baristayı dinle ve İngilizce cevaplardan birini seç.
+2. **Türkçe** ile sorunun ve seçeneklerin anlamlarını görebilirsin. Cümle kurarken sözcüklere sırayla dokun. **İpucu** yardım eder. Aynı adımda iki kez yanılırsan sıradaki sözcüğü veya örnek cevabı görürsün.
+3. Her doğru yanıttan sonra ana görevdeki sıradaki soru bu tarayıcıda kaydedilir. **Devam et** ile en son açtığın yarım göreve dönebilirsin. Başka bir yarım göreve dönmek için Açık Dünya’daki **Görevler** listesini kullan.
+
+**Açık Dünya** ile serbestçe gezebilir, **Dersler** ile adım adım ilerleyebilir, **Pratik** ile kısa tekrar yapabilirsin. **Menü** içinde Defterim, Harita ve pasaport, Odam, Sokak hikâyeleri, İlerlemem, Ayarlar ve oyun rehberi var. Ana sayfadaki saat düğmesi manzarayı, yağmuru ve vapur sesini ayarlar.
 
 ## v0.9 · Açık Dünya
 
 Kadıköy rıhtımında başla. **Karakterim** menüsünde saçını, ceketini ve aksesuarını seç. İskele Kafe’ye uğrayıp bir kahve sipariş et. Konuşmaları dinleyebilir, çeviriye bakabilir ve sözcükleri sıraya koyabilirsin. Bazı replikler yazılıdır. Mekânlarda **Eşyaları keşfet** ile iki nesneyi incele ve dilersen defterine ekle.
 
 - Zemine dokunarak ya da yön tuşları ve WASD ile yürü. Bir kapıya veya kişiye dokunduğunda yanına yürürsün. Yakındaysan **E** tuşuyla etkileşime geçebilirsin.
-- Telefonda yön düğmelerini basılı tut. Sağ üstteki genişletme simgesiyle oyun alanını büyütebilirsin. Çıkmak için aynı simgeyi veya Esc tuşunu kullan.
+- Telefonda yön düğmelerini basılı tut. Karakterim ve Çantam için sağ üstteki **Araçlar** düğmesine dokun. Sağ üstteki genişletme simgesiyle oyun alanını büyütebilirsin. Çıkmak için aynı simgeyi veya Esc tuşunu kullan.
 - **G** veya **Görevler** ile ana görevleri gör. İki farklı ana görev Çarşı’yı, beş farklı ana görev Galata’yı açar. Sol üstteki semt adından bölge değiştir.
 - Üç bölgede altı mekân, altı sokak karakteri, beş rastgele karşılaşma ve kayıp kedi Misket’in üç aşamalı gizli görevi var. Toplam 36 adımda İngilizce çalışabilirsin.
 - Her farklı görevin ilk tamamlanışı 5 Lingocoin verir. **Çantam** bölümünde hatıralarını ve Misket’in ipuçlarını gör. Kazandığın mavi atkıyı takabilir, İstanbul plağını çalabilirsin.
@@ -18,7 +26,7 @@ Kadıköy rıhtımında başla. **Karakterim** menüsünde saçını, ceketini v
 ## İlk ders ve kurulum
 
 1. Projeyi klasörleriyle birlikte indir. Arşivi açıp `index.html` dosyasını çalıştır. Ek paket gerekmez.
-2. İngilizceye yeni başlıyorsan ana sayfada **İlk ders** veya menüde **Dersler** seçeneğini kullan. **Keşfet** ile harita ve pasaporta geçebilirsin.
+2. İlk bölüm için **Dersler → İlk derse başla** yolunu kullan. **Menü → Harita ve pasaport** ile haritaya geçebilirsin.
 3. **Günün rotası** listesinden bir durak seç. Kaydı dinle, Türkçe karşılığını bul ve İngilizce cevabı kur. Gerektiğinde **Metni göster**, **İpucu** veya yavaş dinlemeyi kullan.
 4. Kendi sesini örnekle karşılaştırmak için **Ses provası yap** düğmesine bas. Tarayıcın mikrofon izni isteyebilir. Kayıt en fazla sekiz saniye sürer, cihazında kalır ve pencereyi kapattığında silinir. Mikrofon olmadan da bütün görevleri bitirebilirsin.
 
@@ -33,8 +41,8 @@ Kadıköy rıhtımında başla. **Karakterim** menüsünde saçını, ceketini v
 ## Şehirdeki diğer etkinlikler
 
 - **Dersler** bölümünde Kayıp Frekans’ın yedi bölümünü, 35 adımını ve yedi kaset bulmacasını tamamlayarak radyo finaline ulaş.
-- **Günün planı** için bir vakit görevini, bir sokak sahnesini ve bir ders adımını ya da Keşfet konuşmasını bitir. Bu üç adım için günde bir kez 10 Lingocoin alırsın.
-- **Şehir** cihaz saatine göre değişir. Saat düğmesinden beş farklı vakitteki görevleri deneyebilirsin.
+- **Günün planı** için açık dünyada bir görevi, bir sokak hikâyesini ve **Dinle ve seç** çalışmasını bitir. Bir ders adımı veya harita konuşması da ilk kartı tamamlar. Bu üç adım için günde bir kez 10 Lingocoin alırsın.
+- **Ana sayfa** cihaz saatine göre değişir. Saat düğmesinden beş farklı vakitteki görevleri deneyebilirsin.
 - **Sokak hikâyeleri** üç karakterle 18 ayrı sona ulaşır. Keşfettiğin sonları **Anılarım** bölümünde görebilirsin.
 - **Odam** bölümünde altı eşyayı masaya yerleştirebilir, taşıyabilir ve her birinden farklı bir etkinlik açabilirsin. Lingocoin yalnızca uygulama içinde kullanılır.
 
@@ -42,13 +50,13 @@ Kadıköy rıhtımında başla. **Karakterim** menüsünde saçını, ceketini v
 
 Kayıtların kullandığın tarayıcı ve site adresine bağlıdır. Bir sunucuya gönderilmez. Aynı adreste önceki kayıtlar otomatik olarak açılır. v0.9 karakterini, bölgeni, konumunu ve tamamladığın görevleri de kaydeder. 4, 5 ve 6 numaralı yedek biçimlerini okuyabilir. v0.9 yedekleri daha eski sürümlerde açılmaz.
 
-1. Kayıtlı ilerlemenin olduğu adreste **Ayarlar → İlerlemeyi taşı → İndir** yoluyla JSON dosyanı al.
-2. Yeni adreste **Ayarlar → Dosyadan yükle** ile dosyayı seç. Ekrandaki adı, XP’yi ve anı sayısını kontrol et.
+1. Kayıtlı ilerlemenin olduğu adreste **Menü → Ayarlar → İlerlemeyi taşı → İndir** yoluyla JSON dosyanı al.
+2. Yeni adreste **Menü → Ayarlar → Dosyadan yükle** ile dosyayı seç. Ekrandaki adı, XP’yi ve anı sayısını kontrol et.
 3. **Yedeği kullan** seçeneği yeni adresteki kaydın yerini alır. Kişisel JSON dosyanı GitHub’a yükleme.
 
 ## GitHub Pages
 
-Arşivi açınca `index.html`, diğer JS ve CSS dosyaları, `assets/` ve `city/` aynı düzeyde olmalı. Klasör adlarını ve büyük küçük harfleri koru. Dosyaları yüklerken gerekirse önce iki klasörü ayrı ayrı, ardından kök dosyalarını yükle. ZIP dosyasını yüklemek siteyi kurmaz. Yayın kaynağı olarak bu dosyaların olduğu dalın kök dizinini seç.
+Arşivi açınca `index.html`, diğer JS ve CSS dosyaları, `assets/`, `city/` ve `streets/` aynı düzeyde olmalı. Klasör adlarını ve büyük küçük harfleri koru. Dosyaları yüklerken gerekirse önce üç klasörü ayrı ayrı, ardından kök dosyalarını yükle. ZIP dosyasını yüklemek siteyi kurmaz. Yayın kaynağı olarak bu dosyaların olduğu dalın kök dizinini seç.
 
 [Dosya yükleme rehberi](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) · [GitHub Pages belgeleri](https://docs.github.com/en/pages)
 

@@ -6,7 +6,7 @@ const calm9=()=>!s.motion||reduce.matches;
 const solved9=n=>s.street.done.includes(n);
 function next9(){
  const a=s.street.area;
- return [a,(a+1)%3,(a+2)%3].flatMap(album9).find(n=>!solved9(n));
+ return s.street.pending[0]?.n??[a,(a+1)%3,(a+2)%3].flatMap(album9).find(n=>!solved9(n));
 }
 const weather9=['Otomatik','Açık','Bulutlu','Yağmurlu'];
 function climate9(){
@@ -66,6 +66,7 @@ function streetPage(){
  <button class="glass9" data-action="st-look" aria-label="Karakterim" title="Karakterim">${icon('coat')}<span>Karakterim</span></button>
  <button class="glass9" data-action="st-bag" aria-label="Çantam" title="Çantam">${icon('pack')}<span>Çantam</span></button>
  <button class="glass9" data-action="st-help" aria-label="Nasıl oynanır?" title="Nasıl oynanır?">${icon('info9')}</button>
+ <button class="glass9 compactTools9" data-action="st-tools" aria-haspopup="dialog">${icon('grid',17)} Araçlar</button>
  <button class="glass9" data-action="st-full" aria-label="Oyun görünümünü değiştir" title="Oyun görünümü">${icon('full9')}</button>
  </div></div>
  <button class="event9" id="event9" data-action="st-event" hidden></button>
@@ -77,7 +78,7 @@ function streetPage(){
  <div id="context9" aria-live="polite"></div>
  <div class="pad9" id="pad9" role="group" aria-label="Yürü">${['Left','Up','Right','Down'].map((v,i)=>`<button data-dir="${v}" aria-label="${['Sola','Yukarı','Sağa','Aşağı'][i]} yürü">${icon('forward',22)}</button>`).join('')}</div>
  </section>
- <div class="help9"><span><kbd>WASD</kbd> Yürü <kbd>E</kbd> Etkileşim <kbd>G</kbd> Görevler</span><span>Gitmek istediğin yere dokun. Bir kapı veya kişi seçersen yanına yürürsün.</span><button data-action="world">${icon('map',17)} İstanbul haritası</button></div>
+ <div class="help9"><span><kbd>WASD</kbd> Yürü <kbd>E</kbd> Etkileşim <kbd>G</kbd> Görevler</span><span>Konuşmak için bir kişiye veya kapıya dokun.</span><button data-action="world">${icon('map',17)} İstanbul haritası</button></div>
  <div class="quick9" aria-label="Bu sokaktaki yerler">${album9(a).map(n=>`<button data-action="st-target" data-key="${n}">${icon(solved9(n)?'check':streetJobs[n].icon,16)} ${streetJobs[n].name}</button>`).join('')}</div>
  </div>`;
 }
@@ -87,14 +88,17 @@ function near9(g){
 }
 function cue9(g,force=false){
  const near=g.move?-1:near9(g),next=next9(),target=g.move?.target?.n;
- const k=[near,next,target,!!g.move].join('/');
+ const k=[near,next,target,!!g.move,s.street.pending[0]?.step].join('/');
  if(k===g.cue&&!force)return;
  g.cue=k;g.near=near;
- const n=target??(near!==-1?near:next),job=streetJobs[n];
- const action=g.move?'Dur':near>=0?n<6?'İçeri gir':n<12?'Konuş':'Yaklaş':job?'Göreve git':'Bölgeler';
- const detail=g.move?'YÜRÜYORSUN':near>=0?job.name:job?'SIRADAKİ GÖREV':'GEZİ TAMAMLANDI';
+ // Keep the next mission visible while standing by a completed stop.
+ const nearby=near>=0&&!solved9(near);
+ const n=target??(nearby?near:next),job=streetJobs[n];
+ const saved=s.street.pending.find(p=>p.n===n);
+ const action=g.move?'Dur':saved?'Devam et':nearby?n<6?'İçeri gir':n<12?'Konuş':'Yaklaş':n===0?'Kafeye git':job?'Göreve git':'Bölgeler';
+ const detail=g.move?'YÜRÜYORSUN':saved?job.name+' · '+(saved.step+1)+' / '+job.steps.length:nearby?job.name:job?(!total9()?'İLK GÖREV':'SIRADAKİ GÖREV'):'GEZİ TAMAMLANDI';
  $('context9').innerHTML=`<div><small>${detail}</small><strong>${g.move&&target===undefined?'Serbest yürüyüş':job?.goal||'12 görevi de bitirdin!'}</strong></div>
- <button class="primary" data-action="st-use">${action} ${icon(g.move?'stop':near>=6?'chat':'arrow9',18)}</button>`;
+ <button class="primary" data-action="st-use" data-key="${g.move?'stop':n??'zones'}">${action} ${icon(g.move?'stop':nearby&&n>=6?'chat':'arrow9',18)}</button>`;
 }
 function setActor9(el,x,y,dir,moving){
  el.style.left=x/10+'%';el.style.top=y/10+'%';
@@ -165,7 +169,7 @@ function update9(g,dt){
  if(Math.abs(dx)>.01)g.dir=dx>0?1:-1;
  if(len||done||g.moving){
   position9(g,len&&!done);
-  if(g.encounter===null){
+  if(g.encounter===null&&total9()>0){
    g.steps+=Math.hypot(g.x-x0,(g.y-y0)*.5625);
    if(g.steps>=g.until){letter9(g);g.steps=0;g.until=590+Math.random()*360}
   }
@@ -223,7 +227,7 @@ function interact9(){
  const g=game9;if(!g)return;
  if(g.move){stopMove9();position9(g);return}
  const n=near9(g);
- if(n>=0)startConversation9(n);
+ if(n>=0&&!solved9(n))startConversation9(n);
  else if(next9()!==undefined)goto9(next9());
  else travel9();
 }

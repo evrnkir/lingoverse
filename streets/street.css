@@ -1,9 +1,4 @@
 /* Lingoverse v0.9 · Açık Dünya */
-.top nav {gap:clamp(12px,1.45vw,28px);white-space:nowrap}
-.top [data-action=street]:not([aria-current]){color:#ffd09b}
-.top [data-action=street] svg{color:#ffa571}
-.heroMap9{display:flex;gap:23px;margin-top:13px}
-.heroMap9 .link{font-size:.91rem;color:#fbebd9}
 .game9{position:relative;max-width:1510px;margin:0 auto;padding:0 max(3vw,14px);padding-top:clamp(12px,2.5vh,26px);padding-bottom:16px;--shell:#102231;--gold:#ffd491}
 .game9 [hidden]{display:none!important}
 .eye9{position:relative;isolation:isolate;border-radius:22px 22px 0 0;overflow:hidden;overflow:clip;height:clamp(395px,min(50vw,calc(100dvh - 243px)),765px);background:linear-gradient(#247492,#e7be88);user-select:none;-webkit-user-select:none;outline-offset:1px;touch-action:pan-y}
@@ -133,7 +128,6 @@
 .script9 .choices{margin-top:13px;gap:9px}
 .script9 .line,.script9 .bank{margin-top:12px;gap:8px}
 .script9 .line{min-height:68px}
-.script9 .guide9{color:#ffbf8d;margin-top:11px}
 .tip9{background:#1d3245;border-radius:12px;padding:10px 12px;margin-top:12px;color:#e9f4ff;font-size:.94rem;line-height:1.39}
 .error9,.script9 .word.wrong{background:#402530;color:#ffbeb3;border-color:#f19689}
 .listen9{gap:14px}
@@ -186,24 +180,18 @@
 .swatch9 i{width:100%;height:100%;border-radius:50%;border:1px solid #ffffff40}
 .tailor9 small{display:block;text-align:right;color:#ffbe86}
 @media(max-width:1250px){
- .top nav button svg{display:none}
  .help9 span:nth-child(2){display:none}
 }
 @media(max-width:1040px){
- .top nav button{font-size:.87rem}
- .top nav{gap:11px}
  .top .end{gap:5px}
  .top .brand{font-size:1.18rem}
  .hud9{padding:16px}
  .control9{padding:14px 16px;gap:14px}
  .jobBadge9{padding-right:15px}
- .heroMap9{margin-top:10px}
  .door9 span{padding:7px 9px}
 }
 @media(max-width:930px) and (min-width:791px){
  .top .brand{font-size:1rem;gap:4px}
- .top nav{gap:9px}
- .top nav button{font-size:.8rem}
  .top .streak{padding:0;border:none}
  .top .cash,.top .streak{font-size:.8rem}
  .top .avatar,.top .circle{width:30px;height:30px}
@@ -226,8 +214,6 @@
 }
 @media(max-width:790px){
  .top .brand{font-size:1.29rem}
- .top nav{gap:5px}
- .top nav button{font-size:.85rem}
  .hud9{padding:12px}
  .hudTools9,.hudLeft9{gap:6px}
  .hudTools9 span{display:none}
@@ -236,8 +222,6 @@
  .district9 small{font-size:.58rem}
  .district9 b{font-size:1.3rem}
  .game9{padding:9px 2vw 15px}
- .heroMap9{gap:18px}
- .heroMap9 .link{font-size:.83rem}
  .event9{top:22%;font-size:.86rem;padding:8px 11px}
  .eye9{height:clamp(345px,52dvh,520px)}
  .stage9,.wide9 .stage9{height:100%;width:auto;min-width:100%}
@@ -266,7 +250,6 @@
  .script9 .line9{padding:13px 0;margin-bottom:12px}
  .line9 strong{font-size:1.42rem}
  .script9 .choice{padding:9px 10px;font-size:.96rem;min-height:46px}
- .script9 .guide9{margin-top:8px}
  .duet9 button{font-size:.85rem;padding:9px}
  .dressing9{gap:14px;grid-template-columns:minmax(95px,31%) minmax(0,1fr)}
  .looks9 .swatch9{width:30px;min-height:30px;height:30px;padding:3px}
@@ -275,14 +258,9 @@
  .mirror9{min-height:120px}
  .mirror9 svg{width:97%}
  .atlasHead .atlasTabs button{min-width:0;padding:7px 9px;font-size:.82rem;gap:5px}
- .top nav button{font-size:clamp(.68rem,2.5vw,.84rem)}
- .top nav{gap:7px}
  .top .brand{font-size:1.17rem}
- .heroMap9{justify-content:center}
 }
 @media(max-width:540px){
- .top nav{overflow-x:auto;scrollbar-width:none;gap:13px}
- .top nav button{font-size:.79rem}
  .game9{padding:0 0 16px}
  .eye9,.eye9:after{border-radius:0}
  .control9{border-radius:0;padding:13px 14px}
@@ -339,8 +317,6 @@
  .wide9 .game9{max-width:none}
 }
 @media(max-width:460px){
- .top nav{gap:11px}
- .top nav button{font-size:clamp(.67rem,2.94vw,.8rem)}
  .atlasHead{flex-wrap:wrap}
  .atlasHead .atlasTabs button{flex:auto;font-size:.78rem;padding:6px;gap:3px}
 }
@@ -358,4 +334,51 @@
  .wide9 .event9{font-size:.7rem;top:23%;padding:5px 10px}
  .wide9 .pad9 button{height:38px;width:36px}
  .wide9 .pad9{gap:4px}
+}
+
+/* Konuşma yardımı, sıralama ve dar ekranda oyun araçları */
+.hud9 .compactTools9{display:none}
+.clues9,.wordHelp9{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
+.clues9 .link{min-height:40px;font-size:.92rem;gap:7px}
+.clues9 [data-action=st-tip]{color:#ffc390}
+.clues9 [aria-pressed=true]{color:#8be4cd}
+.clues9 [aria-pressed=true]:after{content:"";background:currentColor;height:6px;width:6px;border-radius:50%}
+.wordHelp9{font-size:.88rem;color:#bfd0dd}
+.wordHelp9 span+span{color:#f2d3ad;font-variant-numeric:tabular-nums}
+.script9 .line{margin-top:8px;min-height:61px;padding:8px;gap:7px}
+.script9 .line .word{background:#243d4e;border-color:#476179;padding:8px 11px}
+.script9 .line .gap9{flex:1 0 42px;display:grid;place-items:center;min-height:41px;border-radius:9px;color:#abbccc;background:#152636;font-size:.82rem}
+.script9 .line .here9{color:#ffbe93;background:#ff9d5920;border:1px dashed #ffb67e}
+.script9 .choice small,.prompt9 small{display:block;font-size:.9rem;font-weight:400;line-height:1.35;margin-top:4px;color:#c2d6e7}
+.script9 .choice.wrong small{color:#ffdbca}
+.answer9 .reward{color:#95e9c9}
+.script9 .line9 .sound{height:43px;width:43px}
+@media(max-width:790px){
+ .hudTools9 [data-action=st-look],.hudTools9 [data-action=st-bag],.hudTools9 [data-action=st-help]{display:none}
+ .hud9 .compactTools9{display:inline-flex}
+ .hudTools9 .glass9.compactTools9{padding-inline:12px!important}
+}
+@media(max-width:680px){
+ .script9 .clues9{margin-top:7px}
+ .script9 .line{margin-top:6px}
+ .script9 .line .word{padding:7px 9px;gap:4px}
+ .script9 .line9 .sound{height:40px;width:40px}
+ #modal.conversation9 .exit9{width:40px;height:40px;right:10px;top:9px}
+ #modal.conversation9 .illustration9{height:clamp(110px,19dvh,165px)}
+ .script9 .choice small{font-size:.83rem}
+}
+@media(max-width:385px){
+ .hudTools9 .glass9.compactTools9{padding-inline:8px!important}
+ .script9{padding-inline:14px}
+ .script9 .clues9 .link{font-size:.83rem;gap:4px}
+ .script9 .wordHelp9{font-size:.82rem}
+}
+@media(max-height:680px) and (max-width:680px){
+ #modal.conversation9 .illustration9{height:101px;padding:11px 14px}
+ .illustration9 h2{font-size:1.42rem}
+ .illustration9 small{font-size:.76rem}
+ .script9 .line9{padding:9px 0;margin-bottom:10px}
+ .script9 .choice{padding-block:7px}
+ .script9 .choices{gap:6px}
+ .script9 .tip9{margin-top:8px;padding:9px 11px;font-size:.86rem}
 }

@@ -54,7 +54,7 @@ function restore(){
    if(blank.units[0].pos===5||(blank.units[0].completions&&blank.units[0].pos===0&&!blank.units[0].solved))blank.active=1;
    return blank;
  }
- return {...blank,...prev};
+ return {...blank,...prev,street:{...blank.street,...prev.street}};
  }catch{return blank}
 }
 let s=restore();
@@ -304,18 +304,18 @@ function handle(action,k){
  case 'loadBackup':$('loadProgress').click();break;
  case 'importNow':finishBackup();break;
  case 'confirm':openModal('İlerleme sıfırlansın mı?',`<p>Bu tarayıcıdaki profil, açık dünya karakteri, görevler, puanlar, anılar, oda, jetonlar, kayıtlı kelimeler ve tekrar geçmişi silinecek.</p><div class="rowbuttons"><button class="secondary" data-action="close">Vazgeç</button><button class="danger" data-action="reset">Sıfırla</button></div>`);break;
- case 'reset':$('modal').close();s=initial();streetLight=-1;resetWalk();favOnly=false;filter='all';wordSearch='';freq=883;expanded=false;setStep();previewTime=-1;roomTab='owned';moving=null;go('city');maybeIntro();break;
+ case 'reset':$('modal').close();s=initial();streetLight=-1;resetWalk();favOnly=false;filter='all';wordSearch='';freq=883;expanded=false;setStep();previewTime=-1;roomTab='owned';moving=null;go('city');break;
  case 'fav':s.words=s.words.includes(k)?s.words.filter(a=>a!==k):[...s.words,k];render();toast(s.words.includes(k)?'İfade kaydedildi.':'İfade kayıtlardan çıkarıldı.');break;
  case 'voiced':case 'favs':case 'all':filter=action;wordSearch='';favOnly=action==='favs';render();break;
  case 'practice':startQuiz(k);break;
  case 'reveal':quiz.reveal=true;askQuiz();break;
  case 'guess':case 'qcheck':guess(k);break;
  case 'qnext':quiz.index++;nextQuestion();break;
+ case 'directory':openDirectory();break;
+ case 'directory-go':closeDialogQuietly();handle(k);break;
+ case 'stories':openStories();break;
+ case 'guided':beginRecommended();break;
  case 'intro':openIntro();break;
- case 'startFirst':startFirst();break;
- case 'planTask':planTask();break;
- case 'planStory':planStory();break;
- case 'planLesson':planLesson();break;
  case 'explore':case 'passport':case 'xtab':case 'xopen':case 'xpick':case 'xnext':
  case 'xhint':case 'xshow':case 'xword':case 'xundo':case 'xfact':exploreAction(action,k);break;
  case 'world':case 'wgo':case 'wplace':case 'wvisit':case 'wzoom':

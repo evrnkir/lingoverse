@@ -39,7 +39,7 @@ function episode(i){
  ${u.max?`<span class="epProgress" style="width:${u.max*20}%"></span>`:''}</button>`;
 }
 function home(){
- const n=nextStop(),label=ready()?(s.onAir?'Yayını aç':'Frekansı bul'):s.units[n]?.completions?'Kaseti çöz':xp()?'Hikâyeye devam et':'Hikâyeye başla';
+ const n=nextStop(),label=ready()?(s.onAir?'Yayını aç':'Frekansı bul'):s.units[n]?.completions?'Kaseti çöz':xp()?'Derse devam et':'İlk derse başla';
  return `<section class="hero"><img class="heroImage" src="assets/frekans.webp" alt="" fetchpriority="high">
  <div class="wrap heroInner"><div class="intro"><div class="eyebrow">${icon('signal',22)} İNGİLİZCE DERSİ <i></i> SEZON 01</div>
  <h1>Kayıp <em>Frekans</em></h1>
@@ -56,7 +56,8 @@ function showMap(){
  $('modal').className='mapModal';
 }
 function heading(what,title){
- return `<div class="heading between"><div><span class="kicker">${what}</span><h1>${title}</h1></div><button class="circle" data-action="home" aria-label="Hikâyeye dön">${icon('x',23)}</button></div>`;
+ const fromLessons=['lesson','tape','radio'].includes(view);
+ return `<div class="heading between"><div><span class="kicker">${what}</span><h1>${title}</h1></div><button class="circle" data-action="${fromLessons?'home':'city'}" aria-label="${fromLessons?'Derslere dön':'Ana sayfaya dön'}">${icon('x',23)}</button></div>`;
 }
 function scene(tape=false){
  const i=s.active,[time,location,who,desc,clue]=stories[i],listen=!tape&&unit().pos===3;
@@ -229,7 +230,7 @@ function render(jump=false,focus=''){
  $('app').className=['home','city','street'].includes(view)?'':'wrap sub';$('announce').textContent='';topBar();
  $('app').innerHTML=({city,encounter,mission,room,home,practicePage,words,stats,lesson,tape:tapePage,radio:radioPage,explore:explorePage,world:worldPage,street:streetPage}[view])();
  if(view==='street')startStreet9();
- document.title=({city:'Yaşayan İstanbul',encounter:cast[friend].title,mission:'Günlük görev',room:'Odam',home:'Kayıp Frekans',lesson:route().name,tape:'Kaset '+pad(s.active+1),radio:'Kayıp yayın',practicePage:'Pratik',words:'Defterim',stats:'İlerlemem',explore:'Keşfet',world:'İstanbul haritası',street:'Açık Dünya'}[view])+' · Lingoverse';
+ document.title=({city:'İstanbul’da İngilizce öğren',encounter:cast[friend].title,mission:'Günlük görev',room:'Odam',home:'Kayıp Frekans',lesson:route().name,tape:'Kaset '+pad(s.active+1),radio:'Kayıp yayın',practicePage:'Pratik',words:'Defterim',stats:'İlerlemem',explore:'Keşfet',world:'İstanbul haritası',street:'Açık Dünya'}[view])+' · Lingoverse';
  if(jump)window.scrollTo(0,0);
  if(focus)$(focus)?.focus({preventScroll:true});
  syncSound();save();

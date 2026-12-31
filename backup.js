@@ -47,6 +47,12 @@ function backupState(data){
    progress.done.push(id);
   }
   if(!unlocked9(z.area,z))bad();
+  z.pending=list(t.pending??[],12,entry=>{
+   const n=int(entry.n,11);
+   if(z.done.includes(n)||!unlocked9(jobArea(n),z))bad();
+   return {n,step:int(entry.step,streetJobs[n].steps.length-1)};
+  });
+  unique(z.pending.map(entry=>entry.n));
  }
  dst.introSeen=bool(data.introSeen??false);
  if(data.plan){

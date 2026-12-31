@@ -36,7 +36,7 @@ function round9(line,goal,choices,tip,build=false){
  return {line,goal,choices:choices.split(' '),tip,build};
 }
 const streetJobs=[
- {name:'İskele Kafe',role:'Barista',icon:'cup',item:'Kahve',goal:'Kafede kahve sipariş et',end:'Kahven hazır. Fincanı çantana ekledin.',steps:[
+ {name:'İskele Kafe',role:'Barista',icon:'cup',item:'Kahve',goal:'Kafede kahve sipariş et',end:'İngilizce kahve sipariş ettin. Hatıra fincanın çantanda.',steps:[
   round9('menu','Kibarca bir kahve iste.','coffeep teap waterp','“Coffee” kahve, “tea” çay. Sonuna “please” ekle.'),
   round9('sugar','Şeker istemediğini söyle.','nosugar yes more','“No” istemediğini belirtir. Şeker İngilizcede “sugar”.',true),
   round9('here','Barista kahveni uzatıyor. Teşekkür et.','thanks welcome hi','“You’re welcome” sana teşekkür edildiğinde söylenir.')]},
@@ -91,7 +91,7 @@ const surprise9=[
  ['Ani sağanak','Bir yolcu yağmura yakalandı.',round9('stRain','Ona şemsiyeni teklif et.','stUmbrella stGift stSit','Şemsiye için “umbrella” kullan.')]
 ];
 surprise9.forEach(([name,goal,step])=>streetJobs.push({name,goal,role:'Sürpriz karşılaşma',icon:'flash',item:name,end:'Şehrin bir anını daha yakaladın. Yürürken yeni karşılaşmalara göz at.',steps:[step]}));
-const freshStreet=()=>({look:[0,0,0,0,0],area:0,done:[],weather:0,x:500,y:883});
+const freshStreet=()=>({look:[0,0,0,0,0],area:0,done:[],pending:[],weather:0,x:500,y:883});
 const total9=(state=s.street)=>state.done.filter(n=>n<12).length;
 const unlocked9=(n,state=s.street)=>districts[n].need<=total9(state);
 const jobArea=n=>n<6?Math.floor(n/2):n<12?Math.floor((n-6)/2):n-12;
