@@ -275,6 +275,7 @@ function handle(action,k){
  if(action==='street'||action.startsWith('st-')){streetAction9(action,k);return}
  const i=Number(k);
  switch(action){
+ case 'meydan':jumpTo('meydan');break;
  case 'home':case 'words':case 'stats':go(action);break;
  case 'launch':start(i);break;
  case 'profile':showProfile();break;
@@ -360,10 +361,12 @@ document.addEventListener('keydown',e=>{
 Object.assign(icons,urbanIcons,extras9);
 const streetHash=()=>window.location?.hash==='#acik-dunya';
 if(streetHash()){view='street';s.introSeen=true}
+else if(Meydan.atPage())view='meydan';
 setStep();render();
 window.addEventListener('hashchange',()=>{
  if(streetHash()&&view!=='street')handle('street');
- else if(!streetHash()&&view==='street')jumpTo('city');
+ else if(Meydan.atPage())jumpTo('meydan');
+ else if(!streetHash()&&['street','meydan'].includes(view))jumpTo('city');
 });
 setInterval(clockUpdate,15000);
 document.addEventListener("visibilitychange",clockUpdate);

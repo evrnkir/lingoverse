@@ -1,23 +1,25 @@
-#nav button:last-child svg{display:block}
-.mDlg{width:min(94vw,560px);max-height:90dvh;padding:18px;border:1px solid var(--line);border-radius:22px;background:#101c29;color:var(--ink)}
-.mDlg::backdrop{background:#000a}
-.mHead{display:flex;justify-content:space-between;align-items:center}
-.mDlg form{display:grid;gap:10px;margin:14px 0}
-.mDlg input:not([type=checkbox]),.mDlg select,.mDlg textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#182838;color:inherit;font:inherit}
-.mDlg label{font-size:.82rem;color:var(--dim)}
-.mSend{padding:13px;justify-content:center;border-radius:12px;background:var(--orange);color:#101a23;font-weight:700}
-.mChips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.mChips button,.mAct{padding:7px 12px;border:1px solid var(--line);border-radius:20px;font-size:.85rem}
-.mChips [aria-pressed=true]{background:#ffd376;color:#101a23}
-.mList article{margin-top:10px;padding:14px;border-radius:14px;background:#182838}
-.mList p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.mList small{color:var(--dim)}
+@media(min-width:961px) and (max-width:1140px){
+ #nav{gap:14px}
+ #nav button{font-size:.89rem;gap:5px}
+}
+@media(min-width:791px) and (max-width:960px){
+ #nav{gap:13px}
+ #nav button{font-size:.86rem}
+}
+@media(min-width:641px) and (max-width:790px){
+ #nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
 @media(max-width:640px){
 header,header .top{backdrop-filter:none;filter:none;transform:none}
 #nav{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));top:auto;width:auto;height:auto;margin:0;padding:6px;z-index:15;display:flex;gap:2px;border:1px solid #ffffff22;border-radius:22px;background:#0f1d2cf7;box-shadow:0 10px 30px #000a}
 #nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 0;border-radius:16px;font-size:.66rem;white-space:nowrap}
+#nav button[data-action="street"]{flex:1.35}
+#nav button[data-action="directory"]{flex:.8}
 #nav button[aria-current]{background:#ff875626}
-body{padding-bottom:86px}
+#nav button[aria-current]:after{display:none}
+@media(max-width:355px){#nav{padding:4px;gap:0}#nav button{font-size:.61rem}}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 .jFab{bottom:90px}
 }
 .jFab{position:static;width:100%;justify-content:center;margin-top:12px;box-shadow:none}

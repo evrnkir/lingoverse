@@ -223,14 +223,18 @@ function go(page){
 function render(jump=false,focus=''){
  if(game9)quitStreet9();
  if(view!=='street')document.documentElement.classList.remove('wide9');
- if(window.location&&streetHash()!==(view==='street')){
-  try{window.history.replaceState(null,'',view==='street'?'#acik-dunya':location.pathname+location.search)}catch{}
+ if(window.location){
+  const hash=view==='street'?'#acik-dunya':view==='meydan'?(Meydan.atPage()?window.location.hash:'#meydan'):'';
+  if(window.location.hash!==hash&&(hash||streetHash()||Meydan.atPage())){
+   try{window.history.replaceState(null,'',hash||window.location.pathname+window.location.search)}catch{}
+  }
  }
  document.documentElement.classList.toggle('calm',!s.motion);
  $('app').className=['home','city','street'].includes(view)?'':'wrap sub';$('announce').textContent='';topBar();
- $('app').innerHTML=({city,encounter,mission,room,home,practicePage,words,stats,lesson,tape:tapePage,radio:radioPage,explore:explorePage,world:worldPage,street:streetPage}[view])();
+ $('app').innerHTML=({city,encounter,mission,room,home,practicePage,words,stats,lesson,tape:tapePage,radio:radioPage,explore:explorePage,world:worldPage,street:streetPage,meydan:Meydan.page}[view])();
  if(view==='street')startStreet9();
- document.title=({city:'İstanbul’da İngilizce öğren',encounter:cast[friend].title,mission:'Günlük görev',room:'Odam',home:'Kayıp Frekans',lesson:route().name,tape:'Kaset '+pad(s.active+1),radio:'Kayıp yayın',practicePage:'Pratik',words:'Defterim',stats:'İlerlemem',explore:'Keşfet',world:'İstanbul haritası',street:'Açık Dünya'}[view])+' · Lingoverse';
+ if(view==='meydan')Meydan.mount();
+ document.title=({city:'İstanbul’da İngilizce öğren',encounter:cast[friend].title,mission:'Günlük görev',room:'Odam',home:'Kayıp Frekans',lesson:route().name,tape:'Kaset '+pad(s.active+1),radio:'Kayıp yayın',practicePage:'Pratik',words:'Defterim',stats:'İlerlemem',explore:'Keşfet',world:'İstanbul haritası',street:'Açık Dünya',meydan:'Meydan'}[view])+' · Lingoverse';
  if(jump)window.scrollTo(0,0);
  if(focus)$(focus)?.focus({preventScroll:true});
  syncSound();save();

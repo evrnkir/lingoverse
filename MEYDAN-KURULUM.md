@@ -1,45 +1,27 @@
-# Meydan kurulumu (bir kez)
-1. supabase.com üzerinde ücretsiz bir proje aç.
-2. Authentication ayarlarında **Allow anonymous sign-ins** seçeneğini aç.
-3. SQL Editor’da aşağıdaki kodu çalıştır.
-4. Project URL ve **publishable** anahtarı `meydan-config.js` içine yaz, dosyayı GitHub’a yükle. Secret key asla yazma.
+# Meydan’ı ortak kullanıma açma
 
-Yazıları Table Editor’dan silebilirsin. 3 kişinin bildirdiği yazı gizlenir. Siteye bir gizlilik metni eklemen gerekir.
+**Bağlantı kurulmadan** dokuz resimli yazı, sesli sorular, Türkçe çeviriler, kaydedilenler, taslaklar ve arkadaşlar arasında gönderilebilen sohbet kartları çalışır. Bir kartın bağlantısı sadece o kartın takma adını, yazısını ve varsa okuma numarasını içerir. Arkadaşın yanıtı için yeni bir bağlantı gönderir. Bağlantıyı alan herkes okuyabilir ve başkasına iletebilir. Kopyalanmış bir bağlantıyı geri alamazsın.
 
-```sql
-create table public.posts(
- id bigint generated always as identity primary key,
- user_id uuid not null default auth.uid(),
- nick text not null check (char_length(trim(nick)) between 2 and 20),
- topic text not null check (topic in ('Genel','İstanbul','Yemek','Müzik','İngilizce')),
- body text not null check (char_length(trim(body)) between 1 and 280 and body !~* '(https?://|www\.)'),
- hidden boolean not null default false,
- created_at timestamptz not null default now());
-create table public.reports(
- post_id bigint references public.posts on delete cascade,
- user_id uuid default auth.uid(),
- primary key(post_id,user_id));
-alter table public.posts enable row level security;
-alter table public.reports enable row level security;
-revoke all on public.posts, public.reports from anon, authenticated;
-grant select on public.posts to anon, authenticated;
-grant insert(nick,topic,body), delete on public.posts to authenticated;
-grant insert(post_id) on public.reports to authenticated;
-create policy oku on public.posts for select using (not hidden or user_id=auth.uid());
-create policy yaz on public.posts for insert to authenticated with check (user_id=auth.uid());
-create policy sil on public.posts for delete to authenticated using (user_id=auth.uid());
-create policy bildir on public.reports for insert to authenticated with check (user_id=auth.uid());
-create function public.meydan_hiz() returns trigger language plpgsql security definer set search_path='' as $$
-begin
- if exists(select 1 from public.posts where user_id=new.user_id and created_at>now()-interval '30 seconds')
- then raise exception 'Yeni yazı için 30 saniye bekle.'; end if;
- return new;
-end $$;
-create trigger hiz before insert on public.posts for each row execute function public.meydan_hiz();
-create function public.meydan_gizle() returns trigger language plpgsql security definer set search_path='' as $$
-begin
- update public.posts set hidden=true where id=new.post_id and (select count(*) from public.reports where post_id=new.post_id)>=3;
- return new;
-end $$;
-create trigger gizle after insert on public.reports for each row execute function public.meydan_gizle();
-```
+**Bağlantı kurulduğunda** Meydan’da herkese açık yazılar, okuma ve yazı başına ayrı sohbetler, beğeniler, bildirme ve silme işlemleri açılır. Taslaklar kendiliğinden yayımlanmaz. Okumak için hesap açılmaz. İlk paylaşım, beğeni veya bildirim için Supabase anonim oturum oluşturur.
+
+## Tek seferlik kurulum
+
+1. [Supabase panelinde](https://supabase.com/dashboard) Lingoverse için ayrılmış projeyi seç. Projede anonim girişe izin vermeden önce bu projeyi başka bir uygulamanın kullanmadığını doğrula.
+2. **Authentication** ayarlarında **Allow anonymous sign-ins** seçeneğini aç. Data API etkin ve `public` şeması erişilebilir olmalı. `lingoverse_meydan` şemasını dışarı açma.
+3. **SQL Editor** bölümünde [meydan.sql](meydan.sql) dosyasının tamamını bir kez çalıştır. Bu sürüm kendi tablolarını oluşturur. Daha önceki rehberdeki `public.posts` ve `public.reports` kayıtlarını değiştirmez ve taşımaz.
+4. Projenin **Project URL** ve **Publishable key** değerlerini [meydan-config.js](meydan-config.js) içindeki boş alanlara yaz. Yalnızca `sb_publishable_` ile başlayan, tarayıcıya yönelik anahtar kullan. Gizli anahtarı, `service_role` değerini veya veritabanı parolasını siteye, GitHub’a ya da sohbete koyma.
+5. Yapılandırmayı yayımla ve [Meydan’ı aç](https://evrnkir.github.io/lingoverse/#meydan). Eski ayar önbellekte kalmışsa `index.html` içindeki `meydan-config.js` sürümünü artır.
+
+## Doğrulama
+
+- SQL Editor’da `select public.meydan_liste(0, '', null);` çalıştır. Boş projede yazı listesi ve yanıt sayıları boş döner.
+- İki ayrı tarayıcı profiliyle Meydan’ı aç. İkinci tarayıcıda **Yenile** ile yeni bir yazı görünebilmeli. Yalnızca yazara **Sil** görünmeli. Diğer ziyaretçi yanıt verebilmeli, beğenebilmeli ve bildirimi kullanabilmeli.
+- Günün sorusuna yazılan yanıtlar o yazıya bağlı kalır. Yarın aynı sohbeti kısa yazılar arasından açabilirsin. Başka bir konu seçildiğinde üstteki günlük soru sabit kalır.
+- Kendi test yazını sil. Altındaki yanıtlar ve ilgili beğeniler de kaldırılır. Kurulum sonrasında gerçek kişileri veya iletişim bilgilerini içeren deneme yazıları paylaşma.
+
+## Yönetim
+
+- Bir yazıyı bildiren kişi o yazıyı kendi akışında görmez. Üç ayrı anonim oturumdan bildirim geldiğinde yazı ve ona bağlı sohbet gizlenir. Bu üç oturumun üç farklı insan olduğuna dair güvence yoktur.
+- Gizlenen yazıları yönetmek için SQL Editor’dan `select id, nick, body, created_at from lingoverse_meydan.posts where hidden order by id desc;` sorgusunu kullan. Bildirimleri ve yazıları düzenli kontrol et.
+- Yazı ve yanıtlar en fazla 280 karakterdir. İki gönderi arasında aynı oturum için 30 saniye sınırı vardır. Buna ek olarak Supabase’de anonim oturum açma hız sınırlarını takip et. Gerekirse CAPTCHA desteğini istemci ve sunucu tarafında birlikte yapılandır.
+- Takma adlar doğrulanmaz. Oturum ve taslaklar o tarayıcıda tutulur, oyun yedeğine girmez. Site verilerini silen kullanıcı önceki yazılarını yönetme yetkisini kaybedebilir. Herkese açık kullanımdan önce kullanıcıların veri ve içerik taleplerini iletebileceği bir kanal, saklama süresi ve gizlilik metni belirle.

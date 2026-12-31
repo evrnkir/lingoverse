@@ -35,7 +35,7 @@ function wallet(){
 }
 function cityNav(){
  const section=({encounter:'city',mission:'city',tape:'home',radio:'home',lesson:'home'})[view]||view;
- const links=[['city','room','Ana sayfa'],['street','compass','Açık Dünya'],['home','book','Dersler'],['practicePage','bars','Pratik']];
+ const links=[['city','room','Ana sayfa'],['street','compass','Açık Dünya'],['home','book','Dersler'],['practicePage','bars','Pratik'],['meydan','chat','Meydan']];
  const active=links.some(([a])=>a===section)?section:'directory';
  $('nav').innerHTML=[...links,['directory','grid','Menü']].map(([a,ic,name])=>`<button data-action="${a}" ${a===active?'aria-current="page"':''} ${a==='directory'?'aria-haspopup="dialog"':''}>${icon(ic,19)}<span>${name}</span></button>`).join('');
  $('profile').innerHTML=`<button class="cash" title="Lingocoin hesabı" data-action="wallet" aria-label="${coins()} Lingocoin">${money(coins())}</button><button class="streak" data-action="stats" title="İlerlemem" aria-label="İlerlemem, ${streak()} günlük seri">${icon('fire',21)} ${streak()}<span>gün</span></button><button class="avatar" aria-label="Profilim" title="Profilim" data-action="profile">${s.nick?escapeHtml([...s.nick][0].toLocaleUpperCase('tr')):icon('user',22)}</button>`;
@@ -92,7 +92,7 @@ function city(){
    <span>${icon('sound',19)}</span><span><b lang="en">Tea, please.</b><small>Çay, lütfen.</small></span>
   </button>
  </div></section>
- <div class="wrap homeContent urban">${planCard()}${cityNote()}</div>`;
+ <div class="wrap homeContent urban">${planCard()}${Meydan.invite()}${cityNote()}</div>`;
 }
 
 let friend=0,trans=false,badPick=-1,newEnd=false;

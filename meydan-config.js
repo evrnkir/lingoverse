@@ -1,2 +1,2 @@
-// MEYDAN-KURULUM.md dosyasındaki adımlardan sonra doldur. Secret key YAZMA.
+// MEYDAN-KURULUM.md · Yalnızca proje URL’si ve sb_publishable_ anahtarı. Boşsa kişisel kartlar çalışır.
 window.MEYDAN={url:'',key:''};

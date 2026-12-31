@@ -1,8 +1,15 @@
-# Lingoverse v0.9.1 · Yaşayan İstanbul
+# Lingoverse v0.14.0 · Yaşayan İstanbul
 
 Lingoverse, İstanbul’da geçen hikâyeler ve kısa konuşmalarla başlangıç düzeyinde İngilizce çalışabileceğin bir web uygulaması.
 
 [İlk göreve başla](https://evrnkir.github.io/lingoverse/) · [Açık Dünya’da gez](https://evrnkir.github.io/lingoverse/#acik-dunya)
+
+## v0.14 · Meydan
+
+- [Meydan’a git](https://evrnkir.github.io/lingoverse/#meydan). Dokuz kısa yazıdan biri her gün öne çıkar. Soruyu dinle, Türkçesine bak ve **Yanıtla** ile bir cümle yaz.
+- **Yazı yaz** ile konunu seç. Taslaklar ve ayraçla kaydettiğin yazılar bu tarayıcıda kalır.
+- Ortak akış kapalıyken kart bağlantını bir arkadaşına gönderebilirsin. Bağlantıyı alan herkes karttaki takma adı ve metni okuyabilir.
+- Takma adla herkese açık yazı, yanıt, beğeni ve bildirim için [Meydan kurulumuna](MEYDAN-KURULUM.md) bak.
 
 ## v0.9.1 · İlk konuşman
 
@@ -48,7 +55,7 @@ Kadıköy rıhtımında başla. **Karakterim** menüsünde saçını, ceketini v
 
 ## İlerlemeni koru
 
-Kayıtların kullandığın tarayıcı ve site adresine bağlıdır. Bir sunucuya gönderilmez. Aynı adreste önceki kayıtlar otomatik olarak açılır. v0.9 karakterini, bölgeni, konumunu ve tamamladığın görevleri de kaydeder. 4, 5 ve 6 numaralı yedek biçimlerini okuyabilir. v0.9 yedekleri daha eski sürümlerde açılmaz.
+Oyun ve ders kayıtların kullandığın tarayıcı ve site adresine bağlıdır. İlerlemen bir sunucuya gönderilmez. Meydan’daki herkese açık paylaşımlar ayrı tutulur. Aynı adreste önceki kayıtlar otomatik olarak açılır. v0.9 karakterini, bölgeni, konumunu ve tamamladığın görevleri de kaydeder. 4, 5 ve 6 numaralı yedek biçimlerini okuyabilir. v0.9 yedekleri daha eski sürümlerde açılmaz.
 
 1. Kayıtlı ilerlemenin olduğu adreste **Menü → Ayarlar → İlerlemeyi taşı → İndir** yoluyla JSON dosyanı al.
 2. Yeni adreste **Menü → Ayarlar → Dosyadan yükle** ile dosyayı seç. Ekrandaki adı, XP’yi ve anı sayısını kontrol et.
@@ -62,4 +69,4 @@ Arşivi açınca `index.html`, diğer JS ve CSS dosyaları, `assets/`, `city/` v
 
 ## Geliştirme
 
-`streets/` içinde `walk.js` hareketi ve bölge geçişlerini, `game.js` konuşmaları ve çantayı, `actors.js` karakterleri, `missions.js` ise görevleri içerir. `world.js` haritayı ve dolaşımı, `explore.js` konuşma adımlarını, `atlas.css` bu ekranların görünümünü yönetir. `walk-waves.js` yeni kayıtların dalga biçimlerini içerir. Ses dosyaları ve kartpostal çizimleri `city/` içindedir. `assets/` klasörü ders görsellerini, sesleri, yerel yazı tiplerini ve lisanslarını içerir. Uygulama API anahtarı veya derleme gerektirmez.
+`streets/` içinde `walk.js` hareketi ve bölge geçişlerini, `game.js` konuşmaları ve çantayı, `actors.js` karakterleri, `missions.js` ise görevleri içerir. `world.js` haritayı ve dolaşımı, `explore.js` konuşma adımlarını, `atlas.css` bu ekranların görünümünü yönetir. `walk-waves.js` yeni kayıtların dalga biçimlerini içerir. Ses dosyaları ve kartpostal çizimleri `city/` içindedir. `assets/` klasörü ders görsellerini, sesleri, yerel yazı tiplerini ve lisanslarını içerir. Oyun ve dersler API anahtarı veya derleme gerektirmez. İsteğe bağlı ortak Meydan akışı Supabase kullanır.
