@@ -41,7 +41,7 @@ function fresh(i){
  return {pos:0,max:0,solved:false,errors:0,firstTry:0,completions:0,lastScore:0,usedText:false,lastUsedText:false,order:shuffle(routes[i].steps[3].options)[0]};
 }
 function initial(){
- return {street:freshStreet(),city:freshCity(),found:[],onAir:false,units:routes.map((_,i)=>fresh(i)),active:0,nick:'',goal:5,days:[],daily:{},words:[],review:{},difficult:[],effects:true,motion:true,auto:true,speed:1,planDays:[],introSeen:false,plan:null,stamps:[],walk:null,walkDays:[]};
+ return {street:freshStreet(),city:freshCity(),found:[],onAir:false,units:routes.map((_,i)=>fresh(i)),active:0,nick:'',goal:5,days:[],daily:{},words:[],review:{},difficult:[],effects:true,motion:true,auto:true,speed:1,planDays:[],introSeen:false,rewards:[],wardrobe:[],plan:null,stamps:[],walk:null,walkDays:[]};
 }
 function restore(){
  const blank=initial();

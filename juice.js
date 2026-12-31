@@ -39,7 +39,7 @@ const seen=()=>{try{return JSON.parse(localStorage.getItem(key))||[]}catch{retur
 function say(t){if(!window.speechSynthesis||!on())return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}
 function scene(i){
  const [tr,en,mean,ways]=scenes[i];let found=seen();
- if(!ways.length&&!found.includes(i)){found=[...found,i];try{localStorage.setItem(key,JSON.stringify(found))}catch{}party0()}
+ if(!ways.length&&!found.includes(i)){found=[...found,i];try{localStorage.setItem(key,JSON.stringify(found))}catch{}party0();reward('hikaye')}
  openModal('Vapurdaki Mektup',`<p>${tr}</p><button class="jLine" data-say="${i}"><b lang="en">${en}</b><small>${mean}</small><span>Dinle</span></button>
  ${ways.map(([a,b,n])=>`<button class="secondary wide jWay" data-j="${n}"><b lang="en">${a}</b><small>${b}</small></button>`).join('')}
  ${ways.length?'':`<p>Bulduğun son: ${found.length} / 3</p><button class="primary wide" data-j="0">Başka bir yol dene</button>`}`);
@@ -52,13 +52,13 @@ addEventListener('click',e=>{
 });
 
 const fab=document.createElement('button');
-fab.className='jFab';fab.dataset.j='0';fab.textContent='✉ Yeni hikâye';document.body.append(fab);
+fab.className='jFab';fab.dataset.j='0';fab.textContent='✉ Kısa hikâye: Vapurdaki Mektup';
 
 addEventListener('DOMContentLoaded',()=>{
  last=coins();
  setInterval(()=>{
   const now=coins();if(now>last)party(now-last);last=now;
-  fab.hidden=view!=='city';
+  const plan=document.querySelector('.dayPlan');if(view==='city'&&plan&&fab.parentNode!==plan)plan.append(fab);
   if(view!=='street'){pos='';return}
   const p=s.street?s.street.x+','+s.street.y:'';
   if(pos&&p!==pos)tone(150,0,.06,.05,70);

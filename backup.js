@@ -60,6 +60,8 @@ function backupState(data){
   dst.plan={d:int(p.d,100000),task:bool(p.task),story:bool(p.story),lesson:bool(p.lesson)};
  }
  dst.walkDays=unique(list(data.walkDays??[],50000,n=>int(n,100000)));
+dst.rewards=unique(list(data.rewards??[],3,v=>flag(v,['mektup','hediye','hikaye'])));
+dst.wardrobe=unique(list(data.wardrobe??[],5,v=>flag(v,Object.keys(shopPrices))));
  if(data.walk){
   const w=data.walk,r=int(w.r,walkRoutes.length-1);
   const done=unique(list(w.done,3,n=>flag(n,walkRoutes[r])));

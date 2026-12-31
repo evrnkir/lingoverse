@@ -24,12 +24,12 @@ const endingCount=()=>cityData().ends.reduce((a,b)=>a+b.length,0);
 function ledger(){return ledgerFor(s)}
 function ledgerFor(state){
  const u=state.city;
- return [20,state.units.reduce((t,v)=>t+v.max*2,0),state.found.length*5,u.ends.flat().length*10,u.tasks.length*10,-u.owned.reduce((sum,id)=>sum+inventory[id][2],0),(state.planDays||[]).length*10,(state.stamps||[]).length*5,(state.walkDays||[]).length*10,(state.street?.done.length||0)*5];
+ return [20,state.units.reduce((t,v)=>t+v.max*2,0),state.found.length*5,u.ends.flat().length*10,u.tasks.length*10,-u.owned.reduce((sum,id)=>sum+inventory[id][2],0),(state.planDays||[]).length*10,(state.stamps||[]).length*5,(state.walkDays||[]).length*10,(state.street?.done.length||0)*5,(state.rewards||[]).length*20,-(state.wardrobe||[]).reduce((t,id)=>t+(shopPrices[id]||0),0)];
 }
 const coins=()=>ledger().reduce((a,b)=>a+b,0);
 function wallet(){
  openModal('Lingocoin',`<div class="coinHero">${money(coins())} <small>kullanılabilir</small></div><p>Bu jetonları odandaki eşyalar için kullanabilirsin. Gerçek para gerekmez.</p>
- ${ledger().map((n,i)=>`<div class="setting coinRow"><span>${['Hoş geldin hediyesi','Yeni ders adımı · 2','Çözülen kaset · 5','Yeni hikâye sonu · 10','Günlük görev · 10','Mağazada harcadıkların','Günün planı · 10','Keşif damgası · 5','Günün rotası · 10','Açık dünyada yeni görev · 5'][i]}</span><b>${n>0?'+':''}${n||0}</b></div>`).join('')}
+ ${ledger().map((n,i)=>`<div class="setting coinRow"><span>${['Hoş geldin hediyesi','Yeni ders adımı · 2','Çözülen kaset · 5','Yeni hikâye sonu · 10','Günlük görev · 10','Mağazada harcadıkların','Günün planı · 10','Keşif damgası · 5','Günün rotası · 10','Açık dünyada yeni görev · 5','Hikâye ödülü · 20','Karakterim alışverişi'][i]}</span><b>${n>0?'+':''}${n||0}</b></div>`).join('')}
  <p class="noteText">Her yeni adım ve hikâye sonu bir kez kazandırır. Her gün beş farklı vakit görevi var. Günün üç adımını tamamlarsan 10 Lingocoin daha kazanırsın.</p>
  <button class="primary wide" data-action="shop">${icon('bag')} Mağazayı aç</button>`);
 }

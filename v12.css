@@ -20,3 +20,8 @@ header,header .top{backdrop-filter:none;filter:none;transform:none}
 body{padding-bottom:86px}
 .jFab{bottom:90px}
 }
+.jFab{position:static;width:100%;justify-content:center;margin-top:12px;box-shadow:none}
+.qBar.qMini{left:auto;padding:0;border:0;background:none}
+.qBar .qClose{padding:8px 11px;background:#ffffff1c;color:#fff}
+body.qOn #context9{display:none}
+.dayLock{margin:22px 18px;text-align:center;color:var(--dim)}

@@ -17,6 +17,7 @@ const say=t=>{if(!window.speechSynthesis||s.effects===false)return;speechSynthes
 const bar=document.createElement('div'),mark=document.createElement('button');
 bar.className='qBar';mark.className='qMark';
 [bar,mark].forEach(el=>['pointerdown','pointerup','click'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation())));
+let active=false;
 const near=()=>{const [x,y]=steps[n],g=game9||s.street;return Math.hypot(g.x-x,(g.y-y)*.38)<70};
 
 function talk(){
@@ -29,7 +30,7 @@ function talk(){
   n++;store();
   if(n!==3&&n!==6){$('modal').close();if(n===2){toast('He is near the ferry. · Vapurun yanında.');say('He is near the ferry.')}return}
   openModal('Görev tamamlandı','<p><b lang="en">Thank you! My daughter is coming!</b><br>Teşekkürler! Kızım geliyor!</p>');
-  say('Thank you! My daughter is coming!');window.jParty?.('Kayıp Mektup tamam!');
+  say('Thank you! My daughter is coming!');active=false;reward(n===3?'mektup':'hediye');
  });
 }
 function act(){
@@ -37,12 +38,13 @@ function act(){
  if(near())talk();else walkTo9(steps[n][0],steps[n][1]);
 }
 mark.onclick=act;
-bar.onclick=e=>{if(e.target.closest('button'))act()};
+bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!active)active=true;else if(b.classList.contains('qClose'))active=false;else act()};
 
 setInterval(()=>{
  const eye=$('eye9'),stage=$('stage9');
+ document.body.classList.toggle('qOn',view==='street'&&active);
  if(view!=='street'||!eye||!stage)return;
- if(!s.street.done.length){bar.remove();mark.remove();return}
+ if(!s.street.done.length||n>=6){active=false;bar.remove();mark.remove();return}
  if(bar.parentNode!==eye)eye.append(bar);
  const chapter=n<3?0:1,here=s.street.area===chapter,done=n>=6;
  let title=chapter?'Yeni bölüm Çarşı’da (2 ana görevle açılır)':'Görev Kadıköy’de seni bekliyor',label='';
@@ -51,9 +53,10 @@ setInterval(()=>{
   const x=steps[n][0],px=(game9||s.street).x,close=near();
   title=steps[n][3]+(close?'':x<px?' · ← solda':' · sağda →');label=close?'Konuş':'Oraya git';
  }
- const html=`<span><small>${chapter?'HEDİYE':'KAYIP MEKTUP'}${done?'':' · '+(n%3+1)+' / 3'}</small><b>${title}</b></span>${label?`<button>${label}</button>`:''}`;
+ const html=!active?`<button>${chapter?'🧣':'✉'} Yan görev</button>`:`<button class="qClose" aria-label="Yan görevi kapat">✕</button><span><small>${chapter?'HEDİYE':'KAYIP MEKTUP'}${done?'':' · '+(n%3+1)+' / 3'}</small><b>${title}</b></span>${label?`<button>${label}</button>`:''}`;
  if(bar.dataset.html!==html){bar.dataset.html=html;bar.innerHTML=html}
- if(done||!here){mark.remove();return}
+ bar.classList.toggle('qMini',!active);
+ if(!active||!here){mark.remove();return}
  const [x,y,sign]=steps[n];
  if(mark.parentNode!==stage)stage.append(mark);
  if(mark.textContent!==sign){mark.textContent=sign;mark.setAttribute('aria-label',steps[n][3])}
