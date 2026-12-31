@@ -32,7 +32,7 @@ function bag9(){
 function customize9(){
  openModal('Karakterim',`<div class="dressing9"><div class="mirror9" id="mirror9">${traveler9(draft9,true)}</div>
  <div class="looks9">${['Ten','Saç rengi','Ceket','Saç modeli','Aksesuar'].map((l,i)=>`<fieldset><legend>${l}</legend>
- <div class="options9">${lookNames9[i].map((name,j)=>`<button class="${i<3?'swatch9':''}" title="${name}" aria-label="${l} · ${name}" data-action="st-opt" data-key="${10*i+j}" aria-pressed="${j===draft9[i]}" ${i===4&&j===3&&!solved9(3)?'disabled':''}>${i<3?`<i style="background:${hues9[i][j]}"></i>`:i===4&&j===3&&!solved9(3)?icon('lock',13)+' Atkı':name}</button>`).join('')}</div></fieldset>`).join('')}</div></div>
+ <div class="options9">${lookNames9[i].map((name,j)=>`<button class="${i<3?'swatch9':''}" title="${name}" aria-label="${l} · ${name}" data-action="st-opt" data-key="${10*i+j}" aria-pressed="${j===draft9[i]}" ${i===4&&j===3&&!solved9(3)?'disabled':''}>${i<3?`<i style="background:${hues9[i][j]}"></i>`:i===4&&j===3&&!solved9(3)?icon('lock',13)+' Atkı':name}${shopTag(i,j)}</button>`).join('')}</div></fieldset>`).join('')}</div></div>
  ${solved9(3)?'':'<small>Mavi atkıyı Çarşı’daki hediyelikçiden alabilirsin.</small>'}
  <button class="primary wide" data-action="st-apply">Kaydet ve sokağa dön</button>`);
  $('modal').className='tailor9';
@@ -194,6 +194,7 @@ function streetAction9(action,k){
  case 'st-opt':{
   const field=Math.floor(i/10),v=i%10;
   if(!draft9||!lookNames9[field]?.[v]||field===4&&v===3&&!solved9(3))break;
+  if(!shopBuy(field,v))break;
   draft9[field]=v;customize9();break;
  }
  case 'st-apply':
